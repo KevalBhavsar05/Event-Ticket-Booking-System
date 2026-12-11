@@ -33,3 +33,7 @@ i have added .env file and added its value
 ## Prompt 4
 
 I have replaced databse url and test url with prisma 
+
+## Prompt 5
+
+Now I we create User Authentication (POST /api/auth/register first.
