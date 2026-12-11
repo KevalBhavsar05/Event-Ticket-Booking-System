@@ -162,3 +162,7 @@ Price must be INR
 ## Prompt 35
 
 Allow Admin To Add Location(Venue) Link.
+
+## Prompt 36
+
+Seed Venulink.
