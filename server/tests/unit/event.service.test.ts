@@ -1,4 +1,4 @@
-import { ConflictError } from '../../src/errors/AppError';
+import { ConflictError, NotFoundError } from '../../src/errors/AppError';
 import { EventRecord, IEventRepository } from '../../src/repositories/event.repository';
 import { EventService } from '../../src/services/event.service';
 
@@ -27,6 +27,7 @@ describe('EventService (unit)', () => {
       findUpcoming: jest.fn(),
       search: jest.fn(),
       create: jest.fn(),
+      update: jest.fn(),
     };
 
     eventService = new EventService(eventRepository);
@@ -139,6 +140,61 @@ describe('EventService (unit)', () => {
       );
       expect(events).toHaveLength(1);
       expect(events[0].id).toBe(createdRecord.id);
+    });
+  });
+
+  describe('updateEvent', () => {
+    it('updates event details and allows keeping the same eventCode', async () => {
+      const updatedRecord: EventRecord = {
+        ...createdRecord,
+        name: 'Summer Rock Concert Deluxe',
+        ticketPrice: 125,
+      };
+      eventRepository.findById.mockResolvedValue(createdRecord);
+      eventRepository.findByEventCode.mockResolvedValue(createdRecord);
+      eventRepository.update.mockResolvedValue(updatedRecord);
+
+      const result = await eventService.updateEvent(createdRecord.id, {
+        eventCode: '  conc-2027 ',
+        name: '  Summer Rock Concert Deluxe ',
+        ticketPrice: 125,
+      });
+
+      expect(eventRepository.findById).toHaveBeenCalledWith(createdRecord.id);
+      expect(eventRepository.findByEventCode).toHaveBeenCalledWith('CONC-2027');
+      expect(eventRepository.update).toHaveBeenCalledWith(createdRecord.id, {
+        eventCode: 'CONC-2027',
+        name: 'Summer Rock Concert Deluxe',
+        ticketPrice: 125,
+      });
+      expect(result.name).toBe('Summer Rock Concert Deluxe');
+      expect(result.ticketPrice).toBe(125);
+    });
+
+    it('throws NotFoundError when event does not exist', async () => {
+      eventRepository.findById.mockResolvedValue(null);
+
+      await expect(
+        eventService.updateEvent('missing-event-id', { name: 'Updated' })
+      ).rejects.toThrow(NotFoundError);
+
+      expect(eventRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('throws ConflictError when updated eventCode belongs to a different event', async () => {
+      const otherEvent: EventRecord = {
+        ...createdRecord,
+        id: 'event-uuid-2',
+        eventCode: 'OTHER-2027',
+      };
+      eventRepository.findById.mockResolvedValue(createdRecord);
+      eventRepository.findByEventCode.mockResolvedValue(otherEvent);
+
+      await expect(
+        eventService.updateEvent(createdRecord.id, { eventCode: 'other-2027' })
+      ).rejects.toThrow(ConflictError);
+
+      expect(eventRepository.update).not.toHaveBeenCalled();
     });
   });
 });

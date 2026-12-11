@@ -59,3 +59,7 @@ Build API ENDPOINT: POST /api/events, GET /api/events
 ## Prompt 10
 
 Now build GET /api/events/search Api End Point
+
+## Prompt 11
+
+BUild PUT /api/events/:id api end point
