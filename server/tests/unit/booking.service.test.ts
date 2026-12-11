@@ -6,7 +6,9 @@ import {
   IBookingRepository,
 } from '../../src/repositories/booking.repository';
 import { EventRecord, IEventRepository } from '../../src/repositories/event.repository';
+import { IUserRepository, UserRecord } from '../../src/repositories/user.repository';
 import { BookingService } from '../../src/services/booking.service';
+import { IMailService } from '../../src/services/mail.service';
 
 describe('BookingService (unit)', () => {
   let bookingRepository: jest.Mocked<IBookingRepository>;
@@ -478,6 +480,111 @@ describe('BookingService (unit)', () => {
       ).rejects.toThrow(NotFoundError);
 
       expect(bookingRepository.findByEventId).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('email notifications on booking & cancellation', () => {
+    let userRepository: jest.Mocked<IUserRepository>;
+    let mailService: jest.Mocked<IMailService>;
+    let serviceWithMail: BookingService;
+
+    const sampleUser: UserRecord = {
+      id: 'user-uuid-1',
+      name: 'Alex Rivera',
+      email: 'alex@example.com',
+      passwordHash: 'hashed',
+      role: 'USER',
+      otp: null,
+      otpExpiry: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    beforeEach(() => {
+      userRepository = {
+        findByEmail: jest.fn(),
+        findById: jest.fn(),
+        create: jest.fn(),
+        updateOtp: jest.fn(),
+        updatePasswordAndClearOtp: jest.fn(),
+      };
+      mailService = {
+        sendMail: jest.fn(),
+        verifyConnection: jest.fn(),
+      };
+      serviceWithMail = new BookingService(
+        bookingRepository,
+        eventRepository,
+        userRepository,
+        mailService
+      );
+    });
+
+    it('sends a confirmation email to the user after a successful booking', async () => {
+      eventRepository.findById.mockResolvedValue(futureEvent);
+      bookingRepository.findByBookingCode.mockResolvedValue(null);
+      bookingRepository.bookTicketsAtomically.mockImplementation(async (input) => ({
+        ...createdBooking,
+        bookingCode: input.bookingCode,
+      }));
+      userRepository.findById.mockResolvedValue(sampleUser);
+      mailService.sendMail.mockResolvedValue({ messageId: 'msg-book-1', mode: 'test' });
+
+      const result = await serviceWithMail.bookTickets('user-uuid-1', futureEvent.id, 3, now);
+
+      expect(userRepository.findById).toHaveBeenCalledWith('user-uuid-1');
+      expect(mailService.sendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'alex@example.com',
+          subject: expect.stringContaining(result.bookingCode),
+          text: expect.stringContaining('Live Symphony'),
+          html: expect.stringContaining(result.bookingCode),
+        })
+      );
+    });
+
+    it('sends a cancellation email to the user after a successful cancellation', async () => {
+      const cancelledBooking: BookingWithEventRecord = {
+        ...createdBooking,
+        status: 'CANCELLED',
+        event: { ...futureEvent, seatsAvailable: 10 },
+      };
+      bookingRepository.findById.mockResolvedValue(createdBooking);
+      bookingRepository.cancelBookingAtomically.mockResolvedValue(cancelledBooking);
+      userRepository.findById.mockResolvedValue(sampleUser);
+      mailService.sendMail.mockResolvedValue({ messageId: 'msg-cancel-1', mode: 'test' });
+
+      const result = await serviceWithMail.cancelBooking(
+        'user-uuid-1',
+        createdBooking.id,
+        now
+      );
+
+      expect(result.status).toBe('CANCELLED');
+      expect(userRepository.findById).toHaveBeenCalledWith('user-uuid-1');
+      expect(mailService.sendMail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'alex@example.com',
+          subject: expect.stringContaining('Cancelled'),
+          text: expect.stringContaining(createdBooking.bookingCode),
+          html: expect.stringContaining(createdBooking.bookingCode),
+        })
+      );
+    });
+
+    it('still completes booking even if email delivery fails transiently', async () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      eventRepository.findById.mockResolvedValue(futureEvent);
+      bookingRepository.findByBookingCode.mockResolvedValue(null);
+      bookingRepository.bookTicketsAtomically.mockResolvedValue(createdBooking);
+      userRepository.findById.mockResolvedValue(sampleUser);
+      mailService.sendMail.mockRejectedValue(new Error('SMTP connection timeout'));
+
+      const result = await serviceWithMail.bookTickets('user-uuid-1', futureEvent.id, 3, now);
+
+      expect(result.status).toBe('CONFIRMED');
+      expect(warnSpy).toHaveBeenCalled();
+      warnSpy.mockRestore();
     });
   });
 });

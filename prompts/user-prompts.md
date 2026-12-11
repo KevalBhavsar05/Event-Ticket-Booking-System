@@ -175,3 +175,7 @@ Seed Venulink.
 ## Prompt 38
 
 - Make event markedAsDelete when admin delete/cancel the event because. We have to maintain data of who booked it, for refund in future. show it as Canceled in UI.
+
+## Prompt 39
+
+Send Email to user on Successfull Booking and Successful Cancel by User Side.
