@@ -146,6 +146,7 @@ npm run build
 - **Frontend Setup:** Used Antigravity to scaffold the Vite + React (TypeScript) SPA in `client/` with Tailwind CSS, shadcn/ui-style Radix primitives, TanStack Query, TanStack Table (`DataTable`), Lucide React icons, typed API client, and JWT `AuthContext` + protected routing.
 - **Authentication UI:** Used Antigravity to build `LoginPage` and `RegisterPage` styled to the `radix-lyra` olive/lime shadcn preset with Zod validation, password visibility toggle, demo quick-fill buttons, TanStack Query mutations, and Vitest + React Testing Library tests.
 - **Events Dashboard & Booking UI:** Used Antigravity to build `EventsPage`, `EventFiltersBar` (search by name, venue, category, date range, and price range), `EventCard` (auto-disabled for sold-out or already-started events), `BookTicketsDialog` (ticket quantity selector, live total price, TanStack Query invalidation), and Vitest component tests.
+- **My Bookings UI:** Used Antigravity to build `MyBookingsPage` using TanStack Table (`DataTable`) with sortable columns, status filter tabs, `Confirmed`/`Cancelled` badges, `CancelBookingDialog` confirmation (shown strictly on upcoming confirmed bookings), and Vitest component tests.
 - *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
 
 ### Reflection on Workflow Impact

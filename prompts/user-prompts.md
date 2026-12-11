@@ -104,3 +104,7 @@ Why am i not seeing any color in ui components since i have configured for perso
 ## Prompt 21
 
 Now we can proceed to build Events Dashboard & Booking UI: Upcoming events grid, multi-criteria Search & Filter bar, and "Book" modal with ticket selector (disabled when sold out or already started).
+
+## Prompt 22
+
+Now Build My Bookings UI: TanStack Table listing user bookings with status badges and "Cancel" confirmation for cancellable bookings.
