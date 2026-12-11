@@ -7,6 +7,8 @@ export interface UserRecord {
   email: string;
   passwordHash: string;
   role: Role;
+  otp: string | null;
+  otpExpiry: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +27,8 @@ export interface IUserRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: string): Promise<UserRecord | null>;
   create(data: CreateUserInput): Promise<UserRecord>;
+  updateOtp(id: string, otpHash: string, otpExpiry: Date): Promise<UserRecord>;
+  updatePasswordAndClearOtp(id: string, passwordHash: string): Promise<UserRecord>;
 }
 
 export class PrismaUserRepository implements IUserRepository {
@@ -40,5 +44,29 @@ export class PrismaUserRepository implements IUserRepository {
 
   async create(data: CreateUserInput): Promise<UserRecord> {
     return this.db.user.create({ data });
+  }
+
+  async updateOtp(id: string, otpHash: string, otpExpiry: Date): Promise<UserRecord> {
+    return this.db.user.update({
+      where: { id },
+      data: {
+        otp: otpHash,
+        otpExpiry,
+      },
+    });
+  }
+
+  async updatePasswordAndClearOtp(
+    id: string,
+    passwordHash: string
+  ): Promise<UserRecord> {
+    return this.db.user.update({
+      where: { id },
+      data: {
+        passwordHash,
+        otp: null,
+        otpExpiry: null,
+      },
+    });
   }
 }

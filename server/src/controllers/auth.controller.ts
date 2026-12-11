@@ -1,10 +1,15 @@
 import { NextFunction, Request, Response } from 'express';
 import { UnauthorizedError } from '../errors/AppError';
 import { AuthService } from '../services/auth.service';
-import { LoginRequestBody, RegisterRequestBody } from '../validators/auth.validator';
+import {
+  ForgotPasswordRequestBody,
+  LoginRequestBody,
+  RegisterRequestBody,
+  ResetPasswordRequestBody,
+} from '../validators/auth.validator';
 
 /**
- * HTTP controller for authentication endpoints.
+ * HTTP controller for authentication and password reset endpoints.
  */
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -42,6 +47,32 @@ export class AuthController {
       }
       const user = await this.authService.getCurrentUser(req.user.userId);
       res.status(200).json({ user });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  forgotPassword = async (
+    req: Request<unknown, unknown, ForgotPasswordRequestBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const result = await this.authService.requestPasswordReset(req.body.email);
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  resetPassword = async (
+    req: Request<unknown, unknown, ResetPasswordRequestBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const result = await this.authService.resetPassword(req.body);
+      res.status(200).json(result);
     } catch (error) {
       next(error);
     }

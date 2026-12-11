@@ -1,8 +1,15 @@
+import crypto from 'crypto';
 import { Role } from '@prisma/client';
-import { ConflictError, UnauthorizedError } from '../errors/AppError';
+import { BadRequestError, ConflictError, UnauthorizedError } from '../errors/AppError';
 import { IUserRepository, UserRecord } from '../repositories/user.repository';
+import { createDefaultMailService, IMailService } from './mail.service';
+import { buildPasswordResetEmail } from './mail.templates';
 import { IPasswordService } from './password.service';
 import { ITokenService } from './token.service';
+
+const OTP_EXPIRY_MINUTES = 10;
+const GENERIC_OTP_SENT_MESSAGE =
+  'If an account with that email exists, a password reset OTP has been sent.';
 
 export interface RegisterInput {
   name: string;
@@ -13,6 +20,12 @@ export interface RegisterInput {
 export interface LoginInput {
   email: string;
   password: string;
+}
+
+export interface ResetPasswordInput {
+  email: string;
+  otp: string;
+  newPassword: string;
 }
 
 export interface PublicUser {
@@ -28,15 +41,20 @@ export interface AuthResult {
   token: string;
 }
 
+export interface MessageResult {
+  message: string;
+}
+
 /**
- * Handles authentication workflows (registration and login).
+ * Handles authentication workflows (registration, login, session lookup, and OTP password reset).
  * Depends on interfaces rather than concrete implementations for testability and SOLID design.
  */
 export class AuthService {
   constructor(
     private readonly userRepository: IUserRepository,
     private readonly passwordService: IPasswordService,
-    private readonly tokenService: ITokenService
+    private readonly tokenService: ITokenService,
+    private readonly mailService: IMailService = createDefaultMailService()
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
@@ -86,6 +104,69 @@ export class AuthService {
     }
 
     return this.toPublicUser(user);
+  }
+
+  async requestPasswordReset(
+    email: string,
+    now: Date = new Date()
+  ): Promise<MessageResult> {
+    const normalizedEmail = this.normalizeEmail(email);
+    const user = await this.userRepository.findByEmail(normalizedEmail);
+
+    if (!user) {
+      return { message: GENERIC_OTP_SENT_MESSAGE };
+    }
+
+    const otp = this.generateNumericOtp();
+    const otpHash = await this.passwordService.hash(otp);
+    const otpExpiry = new Date(now.getTime() + OTP_EXPIRY_MINUTES * 60 * 1000);
+
+    await this.userRepository.updateOtp(user.id, otpHash, otpExpiry);
+
+    const rendered = buildPasswordResetEmail({
+      name: user.name,
+      otp,
+      expiresInMinutes: OTP_EXPIRY_MINUTES,
+    });
+
+    await this.mailService.sendMail({
+      to: user.email,
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
+    });
+
+    return { message: GENERIC_OTP_SENT_MESSAGE };
+  }
+
+  async resetPassword(
+    input: ResetPasswordInput,
+    now: Date = new Date()
+  ): Promise<MessageResult> {
+    const normalizedEmail = this.normalizeEmail(input.email);
+    const user = await this.userRepository.findByEmail(normalizedEmail);
+
+    if (!user || !user.otp || !user.otpExpiry) {
+      throw new BadRequestError('Invalid or expired OTP');
+    }
+
+    if (user.otpExpiry.getTime() <= now.getTime()) {
+      throw new BadRequestError('Invalid or expired OTP');
+    }
+
+    const isOtpValid = await this.passwordService.compare(input.otp.trim(), user.otp);
+    if (!isOtpValid) {
+      throw new BadRequestError('Invalid or expired OTP');
+    }
+
+    const newPasswordHash = await this.passwordService.hash(input.newPassword);
+    await this.userRepository.updatePasswordAndClearOtp(user.id, newPasswordHash);
+
+    return { message: 'Password has been reset successfully' };
+  }
+
+  private generateNumericOtp(): string {
+    return crypto.randomInt(100000, 1000000).toString();
   }
 
   private normalizeEmail(email: string): string {
