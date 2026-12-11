@@ -1,0 +1,107 @@
+import {
+  Booking as PrismaBooking,
+  BookingStatus,
+  Event as PrismaEvent,
+  PrismaClient,
+} from '@prisma/client';
+import { prisma as defaultPrisma } from '../config/prisma';
+import { BadRequestError } from '../errors/AppError';
+import { EventRecord } from './event.repository';
+
+export interface BookingWithEventRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: Date;
+  status: BookingStatus;
+  createdAt: Date;
+  updatedAt: Date;
+  event: EventRecord;
+}
+
+export interface AtomicBookInput {
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  now: Date;
+}
+
+/**
+ * Abstraction for booking persistence and atomic seat transactions.
+ */
+export interface IBookingRepository {
+  bookTicketsAtomically(input: AtomicBookInput): Promise<BookingWithEventRecord>;
+}
+
+type PrismaBookingWithEvent = PrismaBooking & { event: PrismaEvent };
+
+function mapPrismaBookingWithEvent(
+  record: PrismaBookingWithEvent
+): BookingWithEventRecord {
+  return {
+    id: record.id,
+    userId: record.userId,
+    eventId: record.eventId,
+    tickets: record.tickets,
+    totalPrice: Number(record.totalPrice),
+    bookedAt: record.bookedAt,
+    status: record.status,
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+    event: {
+      id: record.event.id,
+      eventCode: record.event.eventCode,
+      name: record.event.name,
+      venue: record.event.venue,
+      category: record.event.category,
+      eventDate: record.event.eventDate,
+      ticketPrice: Number(record.event.ticketPrice),
+      seatsAvailable: record.event.seatsAvailable,
+      createdAt: record.event.createdAt,
+      updatedAt: record.event.updatedAt,
+    },
+  };
+}
+
+export class PrismaBookingRepository implements IBookingRepository {
+  constructor(private readonly db: PrismaClient = defaultPrisma) {}
+
+  async bookTicketsAtomically(input: AtomicBookInput): Promise<BookingWithEventRecord> {
+    return this.db.$transaction(async (tx) => {
+      const decremented = await tx.event.updateMany({
+        where: {
+          id: input.eventId,
+          seatsAvailable: { gte: input.tickets },
+          eventDate: { gt: input.now },
+        },
+        data: {
+          seatsAvailable: { decrement: input.tickets },
+        },
+      });
+
+      if (decremented.count === 0) {
+        throw new BadRequestError(
+          'Unable to complete booking: not enough seats available or event has already started'
+        );
+      }
+
+      const booking = await tx.booking.create({
+        data: {
+          userId: input.userId,
+          eventId: input.eventId,
+          tickets: input.tickets,
+          totalPrice: input.totalPrice,
+          status: 'CONFIRMED',
+        },
+        include: {
+          event: true,
+        },
+      });
+
+      return mapPrismaBookingWithEvent(booking);
+    });
+  }
+}
