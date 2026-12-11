@@ -57,6 +57,10 @@ export class BookingService {
     });
   }
 
+  async getUserBookings(userId: string): Promise<BookingDto[]> {
+    return this.bookingRepository.findByUserId(userId);
+  }
+
   private calculateTotalPrice(ticketPrice: number, tickets: number): number {
     return Math.round(ticketPrice * tickets * 100) / 100;
   }

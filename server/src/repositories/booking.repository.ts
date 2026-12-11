@@ -34,6 +34,7 @@ export interface AtomicBookInput {
  */
 export interface IBookingRepository {
   bookTicketsAtomically(input: AtomicBookInput): Promise<BookingWithEventRecord>;
+  findByUserId(userId: string): Promise<BookingWithEventRecord[]>;
 }
 
 type PrismaBookingWithEvent = PrismaBooking & { event: PrismaEvent };
@@ -103,5 +104,15 @@ export class PrismaBookingRepository implements IBookingRepository {
 
       return mapPrismaBookingWithEvent(booking);
     });
+  }
+
+  async findByUserId(userId: string): Promise<BookingWithEventRecord[]> {
+    const records = await this.db.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
+    });
+
+    return records.map(mapPrismaBookingWithEvent);
   }
 }
