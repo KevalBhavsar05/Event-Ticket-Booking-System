@@ -5,6 +5,7 @@ import { validateRequest } from '../middlewares/validateRequest';
 import { PrismaEventRepository } from '../repositories/event.repository';
 import { EventService } from '../services/event.service';
 import {
+  addSeatsSchema,
   createEventSchema,
   eventIdParamSchema,
   searchEventsQuerySchema,
@@ -47,6 +48,13 @@ export function createEventRouter(controller?: EventController): Router {
     requireAdmin,
     validateRequest({ params: eventIdParamSchema }),
     eventController.remove
+  );
+  router.post(
+    '/:id/add-seats',
+    authenticate,
+    requireAdmin,
+    validateRequest({ params: eventIdParamSchema, body: addSeatsSchema }),
+    eventController.addSeats
   );
 
   return router;

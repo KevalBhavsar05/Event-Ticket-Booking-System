@@ -47,6 +47,7 @@ export interface IEventRepository {
   create(data: CreateEventData): Promise<EventRecord>;
   update(id: string, data: UpdateEventData): Promise<EventRecord>;
   delete(id: string): Promise<void>;
+  incrementSeats(id: string, seats: number): Promise<EventRecord>;
 }
 
 function mapPrismaEvent(record: PrismaEvent): EventRecord {
@@ -152,5 +153,17 @@ export class PrismaEventRepository implements IEventRepository {
 
   async delete(id: string): Promise<void> {
     await this.db.event.delete({ where: { id } });
+  }
+
+  async incrementSeats(id: string, seats: number): Promise<EventRecord> {
+    const record = await this.db.event.update({
+      where: { id },
+      data: {
+        seatsAvailable: {
+          increment: seats,
+        },
+      },
+    });
+    return mapPrismaEvent(record);
   }
 }

@@ -70,6 +70,18 @@ export const updateEventSchema = createEventSchema
 export type EventIdParams = z.infer<typeof eventIdParamSchema>;
 export type UpdateEventRequestBody = z.infer<typeof updateEventSchema>;
 
+export const addSeatsSchema = z.object({
+  seats: z
+    .number({
+      required_error: 'Seats count is required',
+      invalid_type_error: 'Seats count must be a number',
+    })
+    .int('Seats count must be a whole number')
+    .min(1, 'Seats count must be at least 1'),
+});
+
+export type AddSeatsRequestBody = z.infer<typeof addSeatsSchema>;
+
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 function emptyToUndefined(value: unknown): unknown {
