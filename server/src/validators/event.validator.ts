@@ -59,29 +59,33 @@ export type CreateEventRequestBody = z.infer<typeof createEventSchema>;
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-const optionalTrimmedString = z.preprocess((value) => {
-  if (typeof value !== 'string') return value;
-  const trimmed = value.trim();
-  return trimmed.length === 0 ? undefined : trimmed;
-}, z.string().optional());
+function emptyToUndefined(value: unknown): unknown {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length === 0 ? undefined : trimmed;
+  }
+  return value;
+}
+
+const optionalTrimmedString = z.preprocess(emptyToUndefined, z.string().optional());
 
 const optionalNonNegativeNumber = z.preprocess((value) => {
-  if (value === '' || value === undefined || value === null) return undefined;
-  return Number(value);
+  const normalized = emptyToUndefined(value);
+  return normalized === undefined ? undefined : Number(normalized);
 }, z.number({ invalid_type_error: 'Price filter must be a valid number' }).finite().min(0, 'Price filter cannot be negative').optional());
 
 function optionalDateQuery(endOfDay = false) {
   return z.preprocess((value) => {
-    if (value === '' || value === undefined || value === null) return undefined;
-    if (typeof value === 'string') {
-      const trimmed = value.trim();
-      if (trimmed.length === 0) return undefined;
-      if (endOfDay && DATE_ONLY_REGEX.test(trimmed)) {
-        return new Date(`${trimmed}T23:59:59.999Z`);
+    const normalized = emptyToUndefined(value);
+    if (normalized === undefined) return undefined;
+    if (typeof normalized === 'string') {
+      if (endOfDay && DATE_ONLY_REGEX.test(normalized)) {
+        return new Date(`${normalized}T23:59:59.999Z`);
       }
-      return new Date(trimmed);
+      return new Date(normalized);
     }
-    return value;
+    return normalized;
   }, z.date({ invalid_type_error: 'Invalid date filter' }).refine((date) => !Number.isNaN(date.getTime()), 'Invalid date filter').optional());
 }
 

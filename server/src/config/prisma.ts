@@ -17,7 +17,7 @@ function buildDatabaseUrl(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
     if (!parsed.searchParams.has('connect_timeout')) {
-      parsed.searchParams.set('connect_timeout', '15');
+      parsed.searchParams.set('connect_timeout', '10');
     }
     if (!parsed.searchParams.has('pool_timeout')) {
       parsed.searchParams.set('pool_timeout', '20');
@@ -51,7 +51,7 @@ if (env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;
 }
 
-export async function connectDatabase(maxAttempts = 3): Promise<void> {
+export async function connectDatabase(maxAttempts = 2): Promise<void> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {

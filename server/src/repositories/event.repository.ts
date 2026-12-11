@@ -60,6 +60,43 @@ function mapPrismaEvent(record: PrismaEvent): EventRecord {
   };
 }
 
+/**
+ * Translates domain EventSearchFilters into a Prisma EventWhereInput clause.
+ * Defaults to upcoming events (eventDate > now) unless an explicit startDate is supplied.
+ */
+function buildSearchWhereClause(
+  filters: EventSearchFilters,
+  now: Date
+): Prisma.EventWhereInput {
+  const where: Prisma.EventWhereInput = {};
+
+  if (filters.name) {
+    where.name = { contains: filters.name, mode: 'insensitive' };
+  }
+
+  if (filters.venue) {
+    where.venue = { contains: filters.venue, mode: 'insensitive' };
+  }
+
+  if (filters.category) {
+    where.category = { equals: filters.category, mode: 'insensitive' };
+  }
+
+  where.eventDate = {
+    ...(filters.startDate ? { gte: filters.startDate } : { gt: now }),
+    ...(filters.endDate ? { lte: filters.endDate } : {}),
+  };
+
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+    where.ticketPrice = {
+      ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
+      ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
+    };
+  }
+
+  return where;
+}
+
 export class PrismaEventRepository implements IEventRepository {
   constructor(private readonly db: PrismaClient = defaultPrisma) {}
 
@@ -88,40 +125,8 @@ export class PrismaEventRepository implements IEventRepository {
   }
 
   async search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]> {
-    const where: Prisma.EventWhereInput = {};
-
-    if (filters.name) {
-      where.name = { contains: filters.name, mode: 'insensitive' };
-    }
-
-    if (filters.venue) {
-      where.venue = { contains: filters.venue, mode: 'insensitive' };
-    }
-
-    if (filters.category) {
-      where.category = { equals: filters.category, mode: 'insensitive' };
-    }
-
-    const eventDateFilter: Prisma.DateTimeFilter = {};
-    if (filters.startDate) {
-      eventDateFilter.gte = filters.startDate;
-    } else {
-      eventDateFilter.gt = now;
-    }
-    if (filters.endDate) {
-      eventDateFilter.lte = filters.endDate;
-    }
-    where.eventDate = eventDateFilter;
-
-    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-      where.ticketPrice = {
-        ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
-        ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
-      };
-    }
-
     const records = await this.db.event.findMany({
-      where,
+      where: buildSearchWhereClause(filters, now),
       orderBy: { eventDate: 'asc' },
     });
 

@@ -121,7 +121,7 @@ npm run test:coverage
 ### How I Used AI
 - **Project & Backend Setup:** Used Antigravity to scaffold the initial repository structure, TypeScript/Express configuration, Jest + Supertest testing setup, Prisma database schema for PostgreSQL, and clean layered architecture (`controllers`, `services`, `repositories`, `validators`, `middlewares`).
 - **Authentication (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and JWT/RBAC auth middlewares (`authenticate`, `requireRole`, `requireAdmin`) with Zod validation, bcryptjs password hashing, and JWT verification.
-- **Events Management (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/events` (Admin-only with unique `eventCode` enforcement) and `GET /api/events` (authenticated upcoming-only chronological listing).
+- **Events Management (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/events` (Admin-only with unique `eventCode` enforcement), `GET /api/events` (authenticated upcoming-only chronological listing), and `GET /api/events/search` (multi-criteria search by name, venue, category, date range, and price range).
 - *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
 
 ### Reflection on Workflow Impact
