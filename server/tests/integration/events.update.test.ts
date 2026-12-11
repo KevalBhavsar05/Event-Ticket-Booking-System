@@ -99,6 +99,29 @@ describe('PUT /api/events/:id (integration)', () => {
     expect(Number(persisted?.ticketPrice)).toBe(95.5);
   });
 
+  it('allows ADMIN to set, update, and clear venueLink on an event', async () => {
+    const mapsUrl = 'https://maps.google.com/?q=Grand+Hall';
+
+    const setRes = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ venueLink: mapsUrl });
+
+    expect(setRes.status).toBe(200);
+    expect(setRes.body.event.venueLink).toBe(mapsUrl);
+
+    const clearRes = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ venueLink: '' });
+
+    expect(clearRes.status).toBe(200);
+    expect(clearRes.body.event.venueLink).toBeNull();
+
+    const persisted = await prisma.event.findUnique({ where: { id: eventId } });
+    expect(persisted?.venueLink).toBeNull();
+  });
+
   it('rejects updating eventCode to a code already used by another event (409)', async () => {
     const response = await request(app)
       .put(`/api/events/${eventId}`)

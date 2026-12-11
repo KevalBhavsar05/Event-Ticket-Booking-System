@@ -17,6 +17,7 @@ describe('BookingService (unit)', () => {
     eventCode: 'CONC-100',
     name: 'Live Symphony',
     venue: 'Grand Hall',
+    venueLink: null,
     category: 'concert',
     eventDate: new Date('2027-03-15T19:00:00.000Z'),
     ticketPrice: 49.99,

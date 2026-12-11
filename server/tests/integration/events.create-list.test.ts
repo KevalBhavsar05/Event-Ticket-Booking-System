@@ -127,6 +127,52 @@ describe('Events API: POST /api/events & GET /api/events (integration)', () => {
       expect(persisted?.eventCode).toBe(first.body.event.eventCode);
     });
 
+    it('persists optional venueLink when provided and rejects invalid or unsafe URLs', async () => {
+      const eventDate = new Date(Date.now() + 8 * 24 * 60 * 60 * 1000).toISOString();
+      const venueLink = 'https://maps.google.com/?q=Convention+Center';
+
+      const validRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: `${codePrefix}LINK`,
+          name: 'Map Linked Summit',
+          venue: 'Convention Center',
+          venueLink,
+          category: 'conference',
+          eventDate,
+          ticketPrice: 499,
+          seatsAvailable: 200,
+        });
+
+      expect(validRes.status).toBe(201);
+      expect(validRes.body.event.venueLink).toBe(venueLink);
+
+      const persisted = await prisma.event.findUnique({
+        where: { eventCode: `${codePrefix}LINK` },
+      });
+      expect(persisted?.venueLink).toBe(venueLink);
+
+      for (const badLink of ['not-a-url', 'javascript:alert(1)']) {
+        const invalidRes = await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({
+            eventCode: `${codePrefix}BADLINK`,
+            name: 'Invalid Link Event',
+            venue: 'Hall',
+            venueLink: badLink,
+            category: 'concert',
+            eventDate,
+            ticketPrice: 200,
+            seatsAvailable: 50,
+          });
+
+        expect(invalidRes.status).toBe(400);
+        expect(invalidRes.body.error.code).toBe('VALIDATION_ERROR');
+      }
+    });
+
     it('rejects duplicate eventCode (case-insensitive) with 409 Conflict', async () => {
       const eventDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
 

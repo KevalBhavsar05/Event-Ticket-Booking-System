@@ -12,6 +12,7 @@ describe('EventService (unit)', () => {
     eventCode: 'CONC-2027',
     name: 'Summer Rock Concert',
     venue: 'Madison Square Garden',
+    venueLink: null,
     category: 'concert',
     eventDate: futureDate,
     ticketPrice: 99.5,
@@ -55,6 +56,7 @@ describe('EventService (unit)', () => {
         eventCode: 'CONC-2027',
         name: 'Summer Rock Concert',
         venue: 'Madison Square Garden',
+        venueLink: null,
         category: 'concert',
         eventDate: futureDate,
         ticketPrice: 99.5,
@@ -65,6 +67,7 @@ describe('EventService (unit)', () => {
         eventCode: 'CONC-2027',
         name: 'Summer Rock Concert',
         venue: 'Madison Square Garden',
+        venueLink: null,
         category: 'concert',
         eventDate: futureDate,
         ticketPrice: 99.5,
@@ -72,6 +75,33 @@ describe('EventService (unit)', () => {
         createdAt: createdRecord.createdAt,
         updatedAt: createdRecord.updatedAt,
       });
+    });
+
+    it('trims and persists optional venueLink when provided', async () => {
+      const mapsUrl = 'https://maps.google.com/?q=Madison+Square+Garden';
+      eventRepository.findByEventCode.mockResolvedValue(null);
+      eventRepository.create.mockResolvedValue({
+        ...createdRecord,
+        venueLink: mapsUrl,
+      });
+
+      const result = await eventService.createEvent({
+        eventCode: 'CONC-LINK',
+        name: 'Summer Rock Concert',
+        venue: 'Madison Square Garden',
+        venueLink: `  ${mapsUrl}  `,
+        category: 'concert',
+        eventDate: futureDate,
+        ticketPrice: 99.5,
+        seatsAvailable: 250,
+      });
+
+      expect(eventRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          venueLink: mapsUrl,
+        })
+      );
+      expect(result.venueLink).toBe(mapsUrl);
     });
 
     it('auto-generates a unique eventCode when eventCode is omitted or blank', async () => {
@@ -238,6 +268,30 @@ describe('EventService (unit)', () => {
       });
       expect(result.name).toBe('Summer Rock Concert Deluxe');
       expect(result.ticketPrice).toBe(125);
+    });
+
+    it('updates venueLink and allows clearing venueLink to null', async () => {
+      const mapsUrl = 'https://maps.google.com/?q=Grand+Hall';
+      eventRepository.findById.mockResolvedValue(createdRecord);
+      eventRepository.update
+        .mockResolvedValueOnce({ ...createdRecord, venueLink: mapsUrl })
+        .mockResolvedValueOnce({ ...createdRecord, venueLink: null });
+
+      const added = await eventService.updateEvent(createdRecord.id, {
+        venueLink: ` ${mapsUrl} `,
+      });
+      expect(eventRepository.update).toHaveBeenNthCalledWith(1, createdRecord.id, {
+        venueLink: mapsUrl,
+      });
+      expect(added.venueLink).toBe(mapsUrl);
+
+      const cleared = await eventService.updateEvent(createdRecord.id, {
+        venueLink: null,
+      });
+      expect(eventRepository.update).toHaveBeenNthCalledWith(2, createdRecord.id, {
+        venueLink: null,
+      });
+      expect(cleared.venueLink).toBeNull();
     });
 
     it('throws NotFoundError when event does not exist', async () => {
