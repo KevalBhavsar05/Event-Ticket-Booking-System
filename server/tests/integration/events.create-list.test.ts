@@ -7,6 +7,7 @@ describe('Events API: POST /api/events & GET /api/events (integration)', () => {
   const app = createApp();
   const tokenService = new JwtTokenService();
   const codePrefix = 'TEST-EVT-';
+  const createdAutoEventIds: string[] = [];
 
   const adminToken = tokenService.sign({
     userId: 'admin-test-id',
@@ -28,12 +29,22 @@ describe('Events API: POST /api/events & GET /api/events (integration)', () => {
     await prisma.event.deleteMany({
       where: { eventCode: { startsWith: codePrefix } },
     });
+    if (createdAutoEventIds.length > 0) {
+      await prisma.event.deleteMany({
+        where: { id: { in: createdAutoEventIds.splice(0) } },
+      });
+    }
   });
 
   afterAll(async () => {
     await prisma.event.deleteMany({
       where: { eventCode: { startsWith: codePrefix } },
     });
+    if (createdAutoEventIds.length > 0) {
+      await prisma.event.deleteMany({
+        where: { id: { in: createdAutoEventIds.splice(0) } },
+      });
+    }
     await disconnectDatabase();
   });
 
@@ -73,6 +84,47 @@ describe('Events API: POST /api/events & GET /api/events (integration)', () => {
       });
       expect(persisted).not.toBeNull();
       expect(Number(persisted?.ticketPrice)).toBe(149.99);
+    });
+
+    it('auto-generates unique eventCode values when eventCode is omitted', async () => {
+      const eventDate = new Date(Date.now() + 9 * 24 * 60 * 60 * 1000).toISOString();
+
+      const first = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Auto Code Gala 1',
+          venue: 'Grand Ballroom',
+          category: 'concert',
+          eventDate,
+          ticketPrice: 80,
+          seatsAvailable: 120,
+        });
+
+      const second = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          name: 'Auto Code Gala 2',
+          venue: 'Grand Ballroom',
+          category: 'concert',
+          eventDate,
+          ticketPrice: 80,
+          seatsAvailable: 120,
+        });
+
+      expect(first.status).toBe(201);
+      expect(second.status).toBe(201);
+      createdAutoEventIds.push(first.body.event.id, second.body.event.id);
+
+      expect(first.body.event.eventCode).toMatch(/^CON-\d{4}-[A-Z2-9]{6}$/);
+      expect(second.body.event.eventCode).toMatch(/^CON-\d{4}-[A-Z2-9]{6}$/);
+      expect(first.body.event.eventCode).not.toBe(second.body.event.eventCode);
+
+      const persisted = await prisma.event.findUnique({
+        where: { id: first.body.event.id },
+      });
+      expect(persisted?.eventCode).toBe(first.body.event.eventCode);
     });
 
     it('rejects duplicate eventCode (case-insensitive) with 409 Conflict', async () => {

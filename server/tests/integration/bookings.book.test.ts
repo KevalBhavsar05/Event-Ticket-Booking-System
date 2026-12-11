@@ -79,6 +79,7 @@ describe('POST /api/events/:id/book (integration)', () => {
     expect(response.body.booking).toEqual(
       expect.objectContaining({
         id: expect.any(String),
+        bookingCode: expect.stringMatching(/^BKG-[A-Z2-9]{8}$/),
         userId,
         eventId: upcomingEventId,
         tickets: 3,
@@ -99,9 +100,28 @@ describe('POST /api/events/:id/book (integration)', () => {
       where: { id: response.body.booking.id },
     });
     expect(persistedBooking).not.toBeNull();
+    expect(persistedBooking?.bookingCode).toBe(response.body.booking.bookingCode);
     expect(persistedBooking?.tickets).toBe(3);
     expect(Number(persistedBooking?.totalPrice)).toBe(149.97);
     expect(persistedBooking?.status).toBe('CONFIRMED');
+  });
+
+  it('assigns a distinct auto-generated bookingCode to each booking', async () => {
+    const first = await request(app)
+      .post(`/api/events/${upcomingEventId}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 1 });
+
+    const second = await request(app)
+      .post(`/api/events/${upcomingEventId}/book`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ tickets: 1 });
+
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(first.body.booking.bookingCode).toMatch(/^BKG-[A-Z2-9]{8}$/);
+    expect(second.body.booking.bookingCode).toMatch(/^BKG-[A-Z2-9]{8}$/);
+    expect(first.body.booking.bookingCode).not.toBe(second.body.booking.bookingCode);
   });
 
   it('allows booking the exact remaining seats and rejects subsequent bookings once sold out', async () => {

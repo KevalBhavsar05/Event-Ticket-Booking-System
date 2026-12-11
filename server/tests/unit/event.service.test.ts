@@ -74,6 +74,55 @@ describe('EventService (unit)', () => {
       });
     });
 
+    it('auto-generates a unique eventCode when eventCode is omitted or blank', async () => {
+      eventRepository.findByEventCode.mockResolvedValue(null);
+      eventRepository.create.mockImplementation(async (data) => ({
+        ...createdRecord,
+        eventCode: data.eventCode,
+      }));
+
+      const result = await eventService.createEvent({
+        name: 'Auto Coded Concert',
+        venue: 'City Arena',
+        category: 'concert',
+        eventDate: futureDate,
+        ticketPrice: 75,
+        seatsAvailable: 150,
+      });
+
+      expect(result.eventCode).toMatch(/^CON-2027-[A-Z2-9]{6}$/);
+      expect(eventRepository.findByEventCode).toHaveBeenCalledWith(result.eventCode);
+      expect(eventRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventCode: result.eventCode,
+          name: 'Auto Coded Concert',
+        })
+      );
+    });
+
+    it('retries auto-generating eventCode when a generated candidate collides', async () => {
+      eventRepository.findByEventCode
+        .mockResolvedValueOnce(createdRecord)
+        .mockResolvedValueOnce(null);
+      eventRepository.create.mockImplementation(async (data) => ({
+        ...createdRecord,
+        eventCode: data.eventCode,
+      }));
+
+      const result = await eventService.createEvent({
+        eventCode: '   ',
+        name: 'Collision Retry Show',
+        venue: 'Grand Arena',
+        category: 'sports',
+        eventDate: futureDate,
+        ticketPrice: 40,
+        seatsAvailable: 80,
+      });
+
+      expect(eventRepository.findByEventCode).toHaveBeenCalledTimes(2);
+      expect(result.eventCode).toMatch(/^SPO-2027-[A-Z2-9]{6}$/);
+    });
+
     it('throws ConflictError when eventCode already exists', async () => {
       eventRepository.findByEventCode.mockResolvedValue(createdRecord);
 

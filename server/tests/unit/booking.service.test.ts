@@ -27,6 +27,7 @@ describe('BookingService (unit)', () => {
 
   const createdBooking: BookingWithEventRecord = {
     id: 'booking-uuid-1',
+    bookingCode: 'BKG-K9M4P2Q7',
     userId: 'user-uuid-1',
     eventId: futureEvent.id,
     tickets: 3,
@@ -44,6 +45,7 @@ describe('BookingService (unit)', () => {
   beforeEach(() => {
     bookingRepository = {
       bookTicketsAtomically: jest.fn(),
+      findByBookingCode: jest.fn(),
       findByUserId: jest.fn(),
       findById: jest.fn(),
       cancelBookingAtomically: jest.fn(),
@@ -62,13 +64,20 @@ describe('BookingService (unit)', () => {
     bookingService = new BookingService(bookingRepository, eventRepository);
   });
 
-  it('books tickets, calculates exact totalPrice, and delegates atomic transaction', async () => {
+  it('books tickets, generates a unique bookingCode, calculates exact totalPrice, and delegates atomic transaction', async () => {
     eventRepository.findById.mockResolvedValue(futureEvent);
-    bookingRepository.bookTicketsAtomically.mockResolvedValue(createdBooking);
+    bookingRepository.findByBookingCode.mockResolvedValue(null);
+    bookingRepository.bookTicketsAtomically.mockImplementation(async (input) => ({
+      ...createdBooking,
+      bookingCode: input.bookingCode,
+    }));
 
     const result = await bookingService.bookTickets('user-uuid-1', futureEvent.id, 3, now);
 
+    expect(bookingRepository.findByBookingCode).toHaveBeenCalledWith(result.bookingCode);
+    expect(result.bookingCode).toMatch(/^BKG-[A-Z2-9]{8}$/);
     expect(bookingRepository.bookTicketsAtomically).toHaveBeenCalledWith({
+      bookingCode: result.bookingCode,
       userId: 'user-uuid-1',
       eventId: futureEvent.id,
       tickets: 3,
@@ -78,6 +87,22 @@ describe('BookingService (unit)', () => {
     expect(result.status).toBe('CONFIRMED');
     expect(result.totalPrice).toBe(149.97);
     expect(result.event.seatsAvailable).toBe(7);
+  });
+
+  it('retries bookingCode generation if a collision is detected', async () => {
+    eventRepository.findById.mockResolvedValue(futureEvent);
+    bookingRepository.findByBookingCode
+      .mockResolvedValueOnce(createdBooking)
+      .mockResolvedValueOnce(null);
+    bookingRepository.bookTicketsAtomically.mockImplementation(async (input) => ({
+      ...createdBooking,
+      bookingCode: input.bookingCode,
+    }));
+
+    const result = await bookingService.bookTickets('user-uuid-1', futureEvent.id, 2, now);
+
+    expect(bookingRepository.findByBookingCode).toHaveBeenCalledTimes(2);
+    expect(result.bookingCode).toMatch(/^BKG-[A-Z2-9]{8}$/);
   });
 
   it('rejects 0, negative, or non-integer ticket counts with BadRequestError', async () => {

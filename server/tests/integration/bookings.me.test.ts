@@ -102,9 +102,12 @@ describe('GET /api/bookings/me (integration)', () => {
     expect(response.status).toBe(200);
     expect(response.body.bookings).toHaveLength(2);
     expect(response.body.bookings[0].id).toBe(secondBooking.body.booking.id);
+    expect(response.body.bookings[0].bookingCode).toBe(secondBooking.body.booking.bookingCode);
     expect(response.body.bookings[0].totalPrice).toBe(360);
     expect(response.body.bookings[0].event.eventCode).toBe(`${codePrefix}002`);
     expect(response.body.bookings[1].id).toBe(firstBooking.body.booking.id);
+    expect(response.body.bookings[1].bookingCode).toBe(firstBooking.body.booking.bookingCode);
+    expect(response.body.bookings[1].bookingCode).not.toBe(response.body.bookings[0].bookingCode);
     expect(response.body.bookings[1].totalPrice).toBe(120);
     expect(response.body.bookings[1].event.eventCode).toBe(`${codePrefix}001`);
   });
