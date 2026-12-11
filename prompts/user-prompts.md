@@ -120,3 +120,8 @@ Put Confirmation Box At Every high value actions like Confirm book tickets,  Can
 ## Prompt 25
 
 Dont Allow Admin to Create an event for past date. so in create event model disable past dates to be entered while creating/updating
+
+## Prompt 26
+
+Initialize nodemailer config for email sending.
+create two configurations one is for testing and one is for actual sending.
