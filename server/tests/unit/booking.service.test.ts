@@ -1,4 +1,4 @@
-import { BadRequestError, NotFoundError } from '../../src/errors/AppError';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../../src/errors/AppError';
 import {
   BookingWithEventRecord,
   IBookingRepository,
@@ -45,6 +45,8 @@ describe('BookingService (unit)', () => {
     bookingRepository = {
       bookTicketsAtomically: jest.fn(),
       findByUserId: jest.fn(),
+      findById: jest.fn(),
+      cancelBookingAtomically: jest.fn(),
     };
     eventRepository = {
       findByEventCode: jest.fn(),
@@ -131,6 +133,86 @@ describe('BookingService (unit)', () => {
 
       expect(bookingRepository.findByUserId).toHaveBeenCalledWith('user-uuid-1');
       expect(bookings).toEqual([createdBooking]);
+    });
+  });
+
+  describe('cancelBooking', () => {
+    it('cancels a confirmed booking owned by the user before the event starts', async () => {
+      const cancelledBooking: BookingWithEventRecord = {
+        ...createdBooking,
+        status: 'CANCELLED',
+        event: {
+          ...futureEvent,
+          seatsAvailable: 10,
+        },
+      };
+      bookingRepository.findById.mockResolvedValue(createdBooking);
+      bookingRepository.cancelBookingAtomically.mockResolvedValue(cancelledBooking);
+
+      const result = await bookingService.cancelBooking(
+        'user-uuid-1',
+        createdBooking.id,
+        now
+      );
+
+      expect(bookingRepository.findById).toHaveBeenCalledWith(createdBooking.id);
+      expect(bookingRepository.cancelBookingAtomically).toHaveBeenCalledWith({
+        bookingId: createdBooking.id,
+        userId: 'user-uuid-1',
+        eventId: futureEvent.id,
+        tickets: createdBooking.tickets,
+      });
+      expect(result.status).toBe('CANCELLED');
+      expect(result.event.seatsAvailable).toBe(10);
+    });
+
+    it('throws NotFoundError when booking does not exist', async () => {
+      bookingRepository.findById.mockResolvedValue(null);
+
+      await expect(
+        bookingService.cancelBooking('user-uuid-1', 'missing-booking', now)
+      ).rejects.toThrow(NotFoundError);
+
+      expect(bookingRepository.cancelBookingAtomically).not.toHaveBeenCalled();
+    });
+
+    it('throws ForbiddenError when a different user attempts to cancel the booking', async () => {
+      bookingRepository.findById.mockResolvedValue(createdBooking);
+
+      await expect(
+        bookingService.cancelBooking('other-user-id', createdBooking.id, now)
+      ).rejects.toThrow(ForbiddenError);
+
+      expect(bookingRepository.cancelBookingAtomically).not.toHaveBeenCalled();
+    });
+
+    it('throws BadRequestError when booking is already cancelled', async () => {
+      bookingRepository.findById.mockResolvedValue({
+        ...createdBooking,
+        status: 'CANCELLED',
+      });
+
+      await expect(
+        bookingService.cancelBooking('user-uuid-1', createdBooking.id, now)
+      ).rejects.toThrow(BadRequestError);
+
+      expect(bookingRepository.cancelBookingAtomically).not.toHaveBeenCalled();
+    });
+
+    it('throws BadRequestError when the event has already started or passed', async () => {
+      bookingRepository.findById.mockResolvedValue({
+        ...createdBooking,
+        event: {
+          ...futureEvent,
+          eventDate: new Date('2026-12-11T09:00:00.000Z'),
+        },
+      });
+
+      await expect(
+        bookingService.cancelBooking('user-uuid-1', createdBooking.id, now)
+      ).rejects.toThrow(BadRequestError);
+
+      expect(bookingRepository.cancelBookingAtomically).not.toHaveBeenCalled();
     });
   });
 });

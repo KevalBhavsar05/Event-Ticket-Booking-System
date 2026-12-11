@@ -79,3 +79,7 @@ Build POST /api/events/:id/book
 ## Prompt 15
 
 GET /api/bookings/me
+
+## Prompt 16
+
+POST /api/bookings/:id/cancel
