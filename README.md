@@ -104,7 +104,7 @@ npm run build
 ## API Endpoints Overview
 
 - **Health:** `GET /api/health`
-- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` (Protected)
+- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` (Protected), `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`
 - **Events (Protected):**
   - `POST /api/events` (Admin)
   - `GET /api/events`
@@ -121,7 +121,7 @@ npm run build
 
 ## Test Report
 
-- **Backend Suite (`server/`):** `18/18` test suites passed (`118/118` tests — unit, live PostgreSQL integration, concurrency safety, and Nodemailer config tests)
+- **Backend Suite (`server/`):** `19/19` test suites passed (`128/128` tests — unit, live PostgreSQL integration, concurrency safety, Nodemailer config, and OTP password reset tests)
   - **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
 - **Frontend Suite (`client/`):** `5/5` Vitest + React Testing Library suites passed (`16/16` component tests covering Auth, Events Dashboard & Booking Confirmation, My Bookings Table & Cancel Confirmation, Admin Event/Seats CRUD + Future-Date Validation, and Navbar Sign Out Confirmation)
 - See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).

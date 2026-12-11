@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Command:** `npm --prefix server run test:coverage`
-**Result:** **18 passed / 18 total test suites** | **118 passed / 118 total tests**
+**Result:** **19 passed / 19 total test suites** | **128 passed / 128 total tests**
 
 ## Coverage Summary
 
@@ -38,11 +38,12 @@
 - `tests/unit/booking.service.test.ts` — `BookingService` (`bookTickets`, `getUserBookings`, `cancelBooking`)
 - `tests/unit/mailer.test.ts` — Nodemailer testing (`jsonTransport`) & live SMTP configurations and `NodemailerMailService`
 
-### Integration Tests Against Live PostgreSQL (12 Suites)
+### Integration Tests Against Live PostgreSQL (13 Suites)
 - `tests/integration/health.test.ts` — `GET /api/health` & 404 fallback
 - `tests/integration/auth.register.test.ts` — `POST /api/auth/register`
 - `tests/integration/auth.login.test.ts` — `POST /api/auth/login`
 - `tests/integration/auth.me.test.ts` — `GET /api/auth/me` & `authenticate + requireAdmin`
+- `tests/integration/auth.reset-password.test.ts` — `POST /api/auth/forgot-password` & `POST /api/auth/reset-password` (OTP hashing, email delivery, expiry, replay prevention)
 - `tests/integration/events.create-list.test.ts` — `POST /api/events` & `GET /api/events`
 - `tests/integration/events.search.test.ts` — `GET /api/events/search`
 - `tests/integration/events.update.test.ts` — `PUT /api/events/:id`
