@@ -29,12 +29,21 @@ export interface AtomicBookInput {
   now: Date;
 }
 
+export interface AtomicCancelInput {
+  bookingId: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+}
+
 /**
  * Abstraction for booking persistence and atomic seat transactions.
  */
 export interface IBookingRepository {
   bookTicketsAtomically(input: AtomicBookInput): Promise<BookingWithEventRecord>;
   findByUserId(userId: string): Promise<BookingWithEventRecord[]>;
+  findById(id: string): Promise<BookingWithEventRecord | null>;
+  cancelBookingAtomically(input: AtomicCancelInput): Promise<BookingWithEventRecord>;
 }
 
 type PrismaBookingWithEvent = PrismaBooking & { event: PrismaEvent };
@@ -114,5 +123,51 @@ export class PrismaBookingRepository implements IBookingRepository {
     });
 
     return records.map(mapPrismaBookingWithEvent);
+  }
+
+  async findById(id: string): Promise<BookingWithEventRecord | null> {
+    const record = await this.db.booking.findUnique({
+      where: { id },
+      include: { event: true },
+    });
+
+    return record ? mapPrismaBookingWithEvent(record) : null;
+  }
+
+  async cancelBookingAtomically(
+    input: AtomicCancelInput
+  ): Promise<BookingWithEventRecord> {
+    return this.db.$transaction(async (tx) => {
+      const updated = await tx.booking.updateMany({
+        where: {
+          id: input.bookingId,
+          userId: input.userId,
+          status: 'CONFIRMED',
+        },
+        data: {
+          status: 'CANCELLED',
+        },
+      });
+
+      if (updated.count === 0) {
+        throw new BadRequestError('Booking has already been cancelled');
+      }
+
+      await tx.event.update({
+        where: { id: input.eventId },
+        data: {
+          seatsAvailable: {
+            increment: input.tickets,
+          },
+        },
+      });
+
+      const cancelled = await tx.booking.findUniqueOrThrow({
+        where: { id: input.bookingId },
+        include: { event: true },
+      });
+
+      return mapPrismaBookingWithEvent(cancelled);
+    });
   }
 }

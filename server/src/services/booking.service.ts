@@ -1,4 +1,4 @@
-import { BadRequestError, NotFoundError } from '../errors/AppError';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../errors/AppError';
 import {
   BookingWithEventRecord,
   IBookingRepository,
@@ -59,6 +59,36 @@ export class BookingService {
 
   async getUserBookings(userId: string): Promise<BookingDto[]> {
     return this.bookingRepository.findByUserId(userId);
+  }
+
+  async cancelBooking(
+    userId: string,
+    bookingId: string,
+    now: Date = new Date()
+  ): Promise<BookingDto> {
+    const booking = await this.bookingRepository.findById(bookingId);
+    if (!booking) {
+      throw new NotFoundError('Booking not found');
+    }
+
+    if (booking.userId !== userId) {
+      throw new ForbiddenError('You can only cancel your own bookings');
+    }
+
+    if (booking.status === 'CANCELLED') {
+      throw new BadRequestError('Booking has already been cancelled');
+    }
+
+    if (booking.event.eventDate <= now) {
+      throw new BadRequestError('Cannot cancel a booking after the event has started');
+    }
+
+    return this.bookingRepository.cancelBookingAtomically({
+      bookingId: booking.id,
+      userId,
+      eventId: booking.eventId,
+      tickets: booking.tickets,
+    });
   }
 
   private calculateTotalPrice(ticketPrice: number, tickets: number): number {

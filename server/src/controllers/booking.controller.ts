@@ -1,7 +1,10 @@
 import { NextFunction, Request, Response } from 'express';
 import { UnauthorizedError } from '../errors/AppError';
 import { BookingService } from '../services/booking.service';
-import { BookTicketsRequestBody } from '../validators/booking.validator';
+import {
+  BookingIdParams,
+  BookTicketsRequestBody,
+} from '../validators/booking.validator';
 import { EventIdParams } from '../validators/event.validator';
 
 /**
@@ -37,6 +40,20 @@ export class BookingController {
       const userId = this.getAuthenticatedUserId(req);
       const bookings = await this.bookingService.getUserBookings(userId);
       res.status(200).json({ bookings });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  cancel = async (
+    req: Request<BookingIdParams>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = this.getAuthenticatedUserId(req);
+      const booking = await this.bookingService.cancelBooking(userId, req.params.id);
+      res.status(200).json({ booking });
     } catch (error) {
       next(error);
     }
