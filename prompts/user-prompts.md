@@ -96,3 +96,7 @@ Setup Frontend
 
 I have updated shadcn ui configuration according to my preset.
 Now  we can start Frontend from Authentication UI.
+
+## Prompt 20
+
+Why am i not seeing any color in ui components since i have configured for personalized preset of shadcn ui

@@ -166,6 +166,7 @@ export function LoginPage() {
 
             <Button
               type="submit"
+              variant="default"
               size="lg"
               className="h-10 w-full text-sm font-semibold"
               disabled={loginMutation.isPending}
