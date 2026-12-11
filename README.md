@@ -121,9 +121,9 @@ npm run build
 
 ## Test Report
 
-- **Backend Suite (`server/`):** `17/17` test suites passed (`107/107` tests — unit, live PostgreSQL integration, and concurrency safety tests)
+- **Backend Suite (`server/`):** `17/17` test suites passed (`111/111` tests — unit, live PostgreSQL integration, and concurrency safety tests)
   - **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
-- **Frontend Suite (`client/`):** `5/5` Vitest + React Testing Library suites passed (`15/15` component tests covering Auth, Events Dashboard & Booking Confirmation, My Bookings Table & Cancel Confirmation, Admin Event/Seats CRUD Confirmations, and Navbar Sign Out Confirmation)
+- **Frontend Suite (`client/`):** `5/5` Vitest + React Testing Library suites passed (`16/16` component tests covering Auth, Events Dashboard & Booking Confirmation, My Bookings Table & Cancel Confirmation, Admin Event/Seats CRUD + Future-Date Validation, and Navbar Sign Out Confirmation)
 - See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).
 
 ---

@@ -23,6 +23,7 @@ import {
   EVENT_CATEGORIES,
   EventFormRawValues,
   eventFormSchema,
+  getMinFutureDateTimeLocal,
   toDateTimeLocalValue,
 } from '@/validators/event.schema';
 
@@ -57,6 +58,7 @@ export function EventFormDialog({
   const [formError, setFormError] = useState<string | null>(null);
   const [pendingPayload, setPendingPayload] = useState<CreateEventPayload | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [minDateTime, setMinDateTime] = useState(() => getMinFutureDateTimeLocal());
 
   useEffect(() => {
     if (!open) return;
@@ -64,6 +66,7 @@ export function EventFormDialog({
     setFormError(null);
     setPendingPayload(null);
     setConfirmOpen(false);
+    setMinDateTime(getMinFutureDateTimeLocal());
 
     if (mode === 'edit' && event) {
       setValues({
@@ -234,6 +237,7 @@ export function EventFormDialog({
                 <Input
                   id="event-date"
                   type="datetime-local"
+                  min={minDateTime}
                   className="h-9 text-xs"
                   aria-invalid={Boolean(fieldErrors.eventDate)}
                   value={values.eventDate}

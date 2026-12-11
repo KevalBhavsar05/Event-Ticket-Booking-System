@@ -27,7 +27,11 @@ export const eventFormSchema = z.object({
   eventDate: z
     .string()
     .min(1, 'Event date and time is required')
-    .refine((value) => !Number.isNaN(new Date(value).getTime()), 'Invalid date and time'),
+    .refine((value) => !Number.isNaN(new Date(value).getTime()), 'Invalid date and time')
+    .refine(
+      (value) => new Date(value).getTime() > Date.now(),
+      'Event date and time must be in the future'
+    ),
   ticketPrice: z.coerce
     .number({ invalid_type_error: 'Ticket price must be a valid number' })
     .finite('Ticket price must be finite')
@@ -62,4 +66,13 @@ export function toDateTimeLocalValue(isoDate: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
     date.getHours()
   )}:${pad(date.getMinutes())}`;
+}
+
+/**
+ * Returns the minimum allowed datetime-local value (1 minute ahead of now)
+ * so native date-time pickers disable past dates and times.
+ */
+export function getMinFutureDateTimeLocal(now: Date = new Date()): string {
+  const nextMinute = new Date(now.getTime() + 60_000);
+  return toDateTimeLocalValue(nextMinute.toISOString());
 }

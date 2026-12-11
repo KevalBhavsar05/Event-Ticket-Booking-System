@@ -197,4 +197,42 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
       expect(eventsService.remove).toHaveBeenCalledWith('evt-1');
     });
   });
+
+  it('disables past dates via min attribute and blocks submitting a past eventDate', async () => {
+    vi.mocked(eventsService.listUpcoming).mockResolvedValue({ events: MOCK_EVENTS });
+
+    renderAdminPage();
+    expect(await screen.findByText('Neon Pulse World Tour')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /add event/i }));
+    const dateInput = await screen.findByLabelText(/date & time/i);
+    expect(dateInput).toHaveAttribute('min');
+    expect(dateInput.getAttribute('min')).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+    fireEvent.change(screen.getByLabelText(/event code/i), {
+      target: { value: 'PAST-2020' },
+    });
+    fireEvent.change(screen.getByLabelText(/event name/i), {
+      target: { value: 'Expired Concert' },
+    });
+    fireEvent.change(screen.getByLabelText(/venue/i), {
+      target: { value: 'Old Arena' },
+    });
+    fireEvent.change(dateInput, {
+      target: { value: '2020-01-01T10:00' },
+    });
+    fireEvent.change(screen.getByLabelText(/ticket price/i), {
+      target: { value: '50' },
+    });
+    fireEvent.change(screen.getByLabelText(/seats available/i), {
+      target: { value: '100' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /create event/i }));
+
+    expect(
+      await screen.findByText(/event date and time must be in the future/i)
+    ).toBeInTheDocument();
+    expect(eventsService.create).not.toHaveBeenCalled();
+  });
 });
