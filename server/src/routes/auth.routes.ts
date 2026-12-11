@@ -5,7 +5,7 @@ import { PrismaUserRepository } from '../repositories/user.repository';
 import { AuthService } from '../services/auth.service';
 import { BcryptPasswordService } from '../services/password.service';
 import { JwtTokenService } from '../services/token.service';
-import { registerSchema } from '../validators/auth.validator';
+import { loginSchema, registerSchema } from '../validators/auth.validator';
 
 /**
  * Factory for the auth router allowing dependency injection in tests.
@@ -23,6 +23,7 @@ export function createAuthRouter(controller?: AuthController): Router {
 
   const router = Router();
   router.post('/register', validateRequest({ body: registerSchema }), authController.register);
+  router.post('/login', validateRequest({ body: loginSchema }), authController.login);
   return router;
 }
 

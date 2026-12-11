@@ -1,11 +1,16 @@
 import { Role } from '@prisma/client';
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, UnauthorizedError } from '../errors/AppError';
 import { IUserRepository, UserRecord } from '../repositories/user.repository';
 import { IPasswordService } from './password.service';
 import { ITokenService } from './token.service';
 
 export interface RegisterInput {
   name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginInput {
   email: string;
   password: string;
 }
@@ -53,6 +58,25 @@ export class AuthService {
     });
 
     return this.buildAuthResult(createdUser);
+  }
+
+  async login(input: LoginInput): Promise<AuthResult> {
+    const normalizedEmail = input.email.trim().toLowerCase();
+
+    const user = await this.userRepository.findByEmail(normalizedEmail);
+    if (!user) {
+      throw new UnauthorizedError('Invalid email or password');
+    }
+
+    const isPasswordValid = await this.passwordService.compare(
+      input.password,
+      user.passwordHash
+    );
+    if (!isPasswordValid) {
+      throw new UnauthorizedError('Invalid email or password');
+    }
+
+    return this.buildAuthResult(user);
   }
 
   private buildAuthResult(user: UserRecord): AuthResult {
