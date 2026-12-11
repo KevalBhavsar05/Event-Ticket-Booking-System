@@ -75,3 +75,7 @@ Build POST /api/events/:id/add-seats
 ## Prompt 14
 
 Build POST /api/events/:id/book
+
+## Prompt 15
+
+GET /api/bookings/me

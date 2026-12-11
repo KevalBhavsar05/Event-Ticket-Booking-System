@@ -6,7 +6,7 @@ import {
 import { EventRecord, IEventRepository } from '../../src/repositories/event.repository';
 import { BookingService } from '../../src/services/booking.service';
 
-describe('BookingService - bookTickets (unit)', () => {
+describe('BookingService (unit)', () => {
   let bookingRepository: jest.Mocked<IBookingRepository>;
   let eventRepository: jest.Mocked<IEventRepository>;
   let bookingService: BookingService;
@@ -44,6 +44,7 @@ describe('BookingService - bookTickets (unit)', () => {
   beforeEach(() => {
     bookingRepository = {
       bookTicketsAtomically: jest.fn(),
+      findByUserId: jest.fn(),
     };
     eventRepository = {
       findByEventCode: jest.fn(),
@@ -120,5 +121,16 @@ describe('BookingService - bookTickets (unit)', () => {
     ).rejects.toThrow(BadRequestError);
 
     expect(bookingRepository.bookTicketsAtomically).not.toHaveBeenCalled();
+  });
+
+  describe('getUserBookings', () => {
+    it('returns bookings belonging to the specified user', async () => {
+      bookingRepository.findByUserId.mockResolvedValue([createdBooking]);
+
+      const bookings = await bookingService.getUserBookings('user-uuid-1');
+
+      expect(bookingRepository.findByUserId).toHaveBeenCalledWith('user-uuid-1');
+      expect(bookings).toEqual([createdBooking]);
+    });
   });
 });
