@@ -17,7 +17,13 @@ function buildDatabaseUrl(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl);
     if (!parsed.searchParams.has('connect_timeout')) {
-      parsed.searchParams.set('connect_timeout', '30');
+      parsed.searchParams.set('connect_timeout', '15');
+    }
+    if (!parsed.searchParams.has('pool_timeout')) {
+      parsed.searchParams.set('pool_timeout', '20');
+    }
+    if (env.NODE_ENV === 'test' && !parsed.searchParams.has('connection_limit')) {
+      parsed.searchParams.set('connection_limit', '5');
     }
     return parsed.toString();
   } catch {
