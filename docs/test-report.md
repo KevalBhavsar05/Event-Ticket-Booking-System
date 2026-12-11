@@ -1,0 +1,52 @@
+# Backend Test Report
+
+**Date:** 2026-12-11
+**Command:** `npm --prefix server run test:coverage`
+**Result:** **17 passed / 17 total test suites** | **107 passed / 107 total tests**
+
+## Coverage Summary
+
+| Metric | Percentage |
+| --- | --- |
+| **Statements** | **94.51%** |
+| **Branches** | **82.60%** |
+| **Functions** | **99.03%** |
+| **Lines** | **94.67%** |
+
+### Per-Layer Breakdown
+
+| Layer / File | % Stmts | % Branch | % Funcs | % Lines |
+| --- | ---: | ---: | ---: | ---: |
+| `src/app.ts` | 100.00 | 100.00 | 100.00 | 100.00 |
+| `src/routes/*` (all 5 files) | 100.00 | 100.00 | 100.00 | 100.00 |
+| `src/services/*` (all 5 files) | 100.00 | 91.22 | 100.00 | 100.00 |
+| `src/repositories/*` | 98.27 | 88.00 | 100.00 | 98.27 |
+| `src/validators/*` | 96.15 | 95.45 | 100.00 | 96.00 |
+| `src/controllers/*` | 92.20 | 0.00 | 100.00 | 92.20 |
+| `src/middlewares/auth.middleware.ts` | 100.00 | 100.00 | 100.00 | 100.00 |
+| `src/middlewares/validateRequest.ts` | 100.00 | 100.00 | 100.00 | 100.00 |
+| `src/middlewares/errorHandler.ts` | 54.54 | 37.50 | 100.00 | 54.54 |
+| `src/config/*` | 80.00 | 71.42 | 75.00 | 81.57 |
+
+## Test Suites Executed (17 Suites / 107 Tests)
+
+### Unit Tests (5 Suites)
+- `tests/unit/auth.helpers.test.ts` — `JwtTokenService` & `BcryptPasswordService`
+- `tests/unit/auth.service.test.ts` — `AuthService` (`register`, `login`, `getCurrentUser`)
+- `tests/unit/auth.middleware.test.ts` — `authenticate`, `requireRole`, `requireAdmin`
+- `tests/unit/event.service.test.ts` — `EventService` (`createEvent`, `getUpcomingEvents`, `searchEvents`, `updateEvent`, `deleteEvent`, `addSeats`)
+- `tests/unit/booking.service.test.ts` — `BookingService` (`bookTickets`, `getUserBookings`, `cancelBooking`)
+
+### Integration Tests Against Live PostgreSQL (12 Suites)
+- `tests/integration/health.test.ts` — `GET /api/health` & 404 fallback
+- `tests/integration/auth.register.test.ts` — `POST /api/auth/register`
+- `tests/integration/auth.login.test.ts` — `POST /api/auth/login`
+- `tests/integration/auth.me.test.ts` — `GET /api/auth/me` & `authenticate + requireAdmin`
+- `tests/integration/events.create-list.test.ts` — `POST /api/events` & `GET /api/events`
+- `tests/integration/events.search.test.ts` — `GET /api/events/search`
+- `tests/integration/events.update.test.ts` — `PUT /api/events/:id`
+- `tests/integration/events.delete.test.ts` — `DELETE /api/events/:id`
+- `tests/integration/events.add-seats.test.ts` — `POST /api/events/:id/add-seats`
+- `tests/integration/bookings.book.test.ts` — `POST /api/events/:id/book` (including concurrent overbooking prevention)
+- `tests/integration/bookings.me.test.ts` — `GET /api/bookings/me`
+- `tests/integration/bookings.cancel.test.ts` — `POST /api/bookings/:id/cancel` (including concurrent double-cancel prevention)

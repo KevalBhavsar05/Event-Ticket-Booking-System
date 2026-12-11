@@ -177,4 +177,21 @@ describe('POST /api/bookings/:id/cancel (integration)', () => {
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHORIZED');
   });
+
+  it('prevents double seat refunds under concurrent cancel requests', async () => {
+    const [first, second] = await Promise.all([
+      request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${ownerToken}`),
+      request(app)
+        .post(`/api/bookings/${bookingId}/cancel`)
+        .set('Authorization', `Bearer ${ownerToken}`),
+    ]);
+
+    const statuses = [first.status, second.status].sort();
+    expect(statuses).toEqual([200, 400]);
+
+    const persistedEvent = await prisma.event.findUnique({ where: { id: upcomingEventId } });
+    expect(persistedEvent?.seatsAvailable).toBe(20);
+  });
 });

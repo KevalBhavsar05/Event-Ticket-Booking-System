@@ -103,7 +103,9 @@ npm run test:coverage
 
 ## Test Report
 
-> Test execution output and coverage reports will be updated here and in `docs/test-report.md` as features are implemented.
+- **Backend Suite:** `17/17` test suites passed (`107/107` tests — unit, live PostgreSQL integration, and concurrency safety tests)
+- **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
+- See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).
 
 ---
 
@@ -122,7 +124,7 @@ npm run test:coverage
 - **Project & Backend Setup:** Used Antigravity to scaffold the initial repository structure, TypeScript/Express configuration, Jest + Supertest testing setup, Prisma database schema for PostgreSQL, and clean layered architecture (`controllers`, `services`, `repositories`, `validators`, `middlewares`).
 - **Authentication (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and JWT/RBAC auth middlewares (`authenticate`, `requireRole`, `requireAdmin`) with Zod validation, bcryptjs password hashing, and JWT verification.
 - **Events Management (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/events` (Admin-only with unique `eventCode` enforcement), `GET /api/events` (authenticated upcoming-only chronological listing), `GET /api/events/search` (multi-criteria search by name, venue, category, date range, and price range), `PUT /api/events/:id` (Admin-only update with duplicate `eventCode` protection), `DELETE /api/events/:id` (Admin-only deletion), and `POST /api/events/:id/add-seats` (Admin-only atomic seat increment).
-- **Bookings (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/events/:id/book` (atomic Prisma seat-decrement transactions, price-at-booking calculation, past-event prevention, concurrency safety) and `GET /api/bookings/me` (user-scoped bookings history with nested event details).
+- **Bookings (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/events/:id/book` (atomic Prisma seat-decrement transactions, price-at-booking calculation, past-event prevention, concurrency safety), `GET /api/bookings/me` (user-scoped bookings history with nested event details), and `POST /api/bookings/:id/cancel` (strict owner-only cancellation before event start, atomic seat restoration, and double-cancel concurrency safety).
 - *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
 
 ### Reflection on Workflow Impact
