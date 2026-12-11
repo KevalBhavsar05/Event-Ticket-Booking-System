@@ -57,6 +57,19 @@ export const createEventSchema = z.object({
 
 export type CreateEventRequestBody = z.infer<typeof createEventSchema>;
 
+export const eventIdParamSchema = z.object({
+  id: z.string({ required_error: 'Event ID is required' }).trim().min(1, 'Event ID is required'),
+});
+
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided to update an event',
+  });
+
+export type EventIdParams = z.infer<typeof eventIdParamSchema>;
+export type UpdateEventRequestBody = z.infer<typeof updateEventSchema>;
+
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 function emptyToUndefined(value: unknown): unknown {

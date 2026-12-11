@@ -1,12 +1,14 @@
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, NotFoundError } from '../errors/AppError';
 import {
   CreateEventData,
   EventRecord,
   EventSearchFilters,
   IEventRepository,
+  UpdateEventData,
 } from '../repositories/event.repository';
 
 export type CreateEventInput = CreateEventData;
+export type UpdateEventInput = UpdateEventData;
 export type EventDto = EventRecord;
 
 /**
@@ -49,6 +51,42 @@ export class EventService {
     };
 
     return this.eventRepository.search(normalizedFilters, now);
+  }
+
+  async updateEvent(id: string, input: UpdateEventInput): Promise<EventDto> {
+    const existing = await this.eventRepository.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found');
+    }
+
+    const updateData: UpdateEventData = {};
+
+    if (input.eventCode !== undefined) {
+      const normalizedCode = this.normalizeEventCode(input.eventCode);
+      await this.ensureUniqueEventCode(normalizedCode, id);
+      updateData.eventCode = normalizedCode;
+    }
+
+    if (input.name !== undefined) {
+      updateData.name = input.name.trim();
+    }
+    if (input.venue !== undefined) {
+      updateData.venue = input.venue.trim();
+    }
+    if (input.category !== undefined) {
+      updateData.category = input.category.trim();
+    }
+    if (input.eventDate !== undefined) {
+      updateData.eventDate = input.eventDate;
+    }
+    if (input.ticketPrice !== undefined) {
+      updateData.ticketPrice = input.ticketPrice;
+    }
+    if (input.seatsAvailable !== undefined) {
+      updateData.seatsAvailable = input.seatsAvailable;
+    }
+
+    return this.eventRepository.update(id, updateData);
   }
 
   private normalizeEventCode(eventCode: string): string {

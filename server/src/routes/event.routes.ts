@@ -6,7 +6,9 @@ import { PrismaEventRepository } from '../repositories/event.repository';
 import { EventService } from '../services/event.service';
 import {
   createEventSchema,
+  eventIdParamSchema,
   searchEventsQuerySchema,
+  updateEventSchema,
 } from '../validators/event.validator';
 
 /**
@@ -31,6 +33,13 @@ export function createEventRouter(controller?: EventController): Router {
     authenticate,
     validateRequest({ query: searchEventsQuerySchema }),
     eventController.search
+  );
+  router.put(
+    '/:id',
+    authenticate,
+    requireAdmin,
+    validateRequest({ params: eventIdParamSchema, body: updateEventSchema }),
+    eventController.update
   );
 
   return router;

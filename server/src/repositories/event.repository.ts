@@ -24,6 +24,8 @@ export interface CreateEventData {
   seatsAvailable: number;
 }
 
+export type UpdateEventData = Partial<CreateEventData>;
+
 export interface EventSearchFilters {
   name?: string;
   venue?: string;
@@ -43,6 +45,7 @@ export interface IEventRepository {
   findUpcoming(now: Date): Promise<EventRecord[]>;
   search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
   create(data: CreateEventData): Promise<EventRecord>;
+  update(id: string, data: UpdateEventData): Promise<EventRecord>;
 }
 
 function mapPrismaEvent(record: PrismaEvent): EventRecord {
@@ -135,6 +138,14 @@ export class PrismaEventRepository implements IEventRepository {
 
   async create(data: CreateEventData): Promise<EventRecord> {
     const record = await this.db.event.create({ data });
+    return mapPrismaEvent(record);
+  }
+
+  async update(id: string, data: UpdateEventData): Promise<EventRecord> {
+    const record = await this.db.event.update({
+      where: { id },
+      data,
+    });
     return mapPrismaEvent(record);
   }
 }
