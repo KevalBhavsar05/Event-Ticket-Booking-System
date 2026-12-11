@@ -91,3 +91,8 @@ Add a Prisma seed script (server/prisma/seed.ts) to create a default Admin accou
 ## Prompt 18
 
 Setup Frontend
+
+## Prompt 19
+
+I have updated shadcn ui configuration according to my preset.
+Now  we can start Frontend from Authentication UI.
