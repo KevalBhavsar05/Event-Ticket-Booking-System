@@ -184,4 +184,23 @@ describe('POST /api/events/:id/book (integration)', () => {
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe('UNAUTHORIZED');
   });
+
+  it('prevents overbooking when concurrent requests compete for the last seats', async () => {
+    const [first, second] = await Promise.all([
+      request(app)
+        .post(`/api/events/${upcomingEventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 4 }),
+      request(app)
+        .post(`/api/events/${upcomingEventId}/book`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 4 }),
+    ]);
+
+    const statuses = [first.status, second.status].sort();
+    expect(statuses).toEqual([201, 400]);
+
+    const persisted = await prisma.event.findUnique({ where: { id: upcomingEventId } });
+    expect(persisted?.seatsAvailable).toBe(1);
+  });
 });

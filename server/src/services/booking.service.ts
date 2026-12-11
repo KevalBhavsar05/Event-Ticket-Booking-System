@@ -46,7 +46,7 @@ export class BookingService {
       );
     }
 
-    const totalPrice = Number((event.ticketPrice * tickets).toFixed(2));
+    const totalPrice = this.calculateTotalPrice(event.ticketPrice, tickets);
 
     return this.bookingRepository.bookTicketsAtomically({
       userId,
@@ -55,5 +55,9 @@ export class BookingService {
       totalPrice,
       now,
     });
+  }
+
+  private calculateTotalPrice(ticketPrice: number, tickets: number): number {
+    return Math.round(ticketPrice * tickets * 100) / 100;
   }
 }
