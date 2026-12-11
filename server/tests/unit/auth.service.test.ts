@@ -73,7 +73,7 @@ describe('AuthService - register (unit)', () => {
       },
       token: 'signed-jwt-token',
     });
-    expect((result.user as Record<string, unknown>).passwordHash).toBeUndefined();
+    expect('passwordHash' in result.user).toBe(false);
   });
 
   it('throws ConflictError if email is already registered', async () => {
