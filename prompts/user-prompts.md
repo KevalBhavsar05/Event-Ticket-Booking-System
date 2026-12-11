@@ -25,3 +25,11 @@ Keep prompt folder/file uptodate(Only prompts i give you have to be there).
 ## Prompt 2
 
 Now setup db config and initialize folder structure of backend
+
+## Prompt 3
+
+i have added .env file and added its value
+
+## Prompt 4
+
+I have replaced databse url and test url with prisma 
