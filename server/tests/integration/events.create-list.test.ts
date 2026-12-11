@@ -159,6 +159,31 @@ describe('Events API: POST /api/events & GET /api/events (integration)', () => {
       expect(response.status).toBe(400);
       expect(response.body.error.code).toBe('VALIDATION_ERROR');
     });
+
+    it('rejects creating an event with a past eventDate (400)', async () => {
+      const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+      const response = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: `${codePrefix}PASTERR`,
+          name: 'Past Event Attempt',
+          venue: 'Old Venue',
+          category: 'concert',
+          eventDate: pastDate,
+          ticketPrice: 50,
+          seatsAvailable: 100,
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe('BAD_REQUEST');
+
+      const persisted = await prisma.event.findUnique({
+        where: { eventCode: `${codePrefix}PASTERR` },
+      });
+      expect(persisted).toBeNull();
+    });
   });
 
   describe('GET /api/events', () => {

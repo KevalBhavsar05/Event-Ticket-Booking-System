@@ -116,3 +116,7 @@ Now Build Admin Panel UI: TanStack Table + modals to Add, Edit, Delete events an
 ## Prompt 24
 
 Put Confirmation Box At Every high value actions like Confirm book tickets,  Cancel Ticket, Add/Update Events, Sign out etc.
+
+## Prompt 25
+
+Dont Allow Admin to Create an event for past date. so in create event model disable past dates to be entered while creating/updating

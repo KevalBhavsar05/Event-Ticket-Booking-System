@@ -157,4 +157,16 @@ describe('PUT /api/events/:id (integration)', () => {
     expect(invalidRes.status).toBe(400);
     expect(invalidRes.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('rejects updating eventDate to a past date (400)', async () => {
+    const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ eventDate: pastDate });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('BAD_REQUEST');
+  });
 });

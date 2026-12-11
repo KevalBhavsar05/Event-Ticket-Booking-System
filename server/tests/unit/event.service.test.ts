@@ -91,6 +91,24 @@ describe('EventService (unit)', () => {
 
       expect(eventRepository.create).not.toHaveBeenCalled();
     });
+
+    it('throws BadRequestError when eventDate is in the past', async () => {
+      const pastDate = new Date('2020-01-01T10:00:00.000Z');
+
+      await expect(
+        eventService.createEvent({
+          eventCode: 'PAST-2020',
+          name: 'Expired Show',
+          venue: 'Old Hall',
+          category: 'concert',
+          eventDate: pastDate,
+          ticketPrice: 40,
+          seatsAvailable: 100,
+        })
+      ).rejects.toThrow(BadRequestError);
+
+      expect(eventRepository.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('getUpcomingEvents', () => {
@@ -195,6 +213,18 @@ describe('EventService (unit)', () => {
       await expect(
         eventService.updateEvent(createdRecord.id, { eventCode: 'other-2027' })
       ).rejects.toThrow(ConflictError);
+
+      expect(eventRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('throws BadRequestError when updating eventDate to a past date', async () => {
+      eventRepository.findById.mockResolvedValue(createdRecord);
+
+      await expect(
+        eventService.updateEvent(createdRecord.id, {
+          eventDate: new Date('2020-05-01T12:00:00.000Z'),
+        })
+      ).rejects.toThrow(BadRequestError);
 
       expect(eventRepository.update).not.toHaveBeenCalled();
     });
