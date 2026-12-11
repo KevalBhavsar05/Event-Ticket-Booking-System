@@ -158,3 +158,7 @@ Make Event Code to be auto generated and it should be unique. and do same for bo
 ## Prompt 34
 
 Price must be INR
+
+## Prompt 35
+
+Allow Admin To Add Location(Venue) Link.

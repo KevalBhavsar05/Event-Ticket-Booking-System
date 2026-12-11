@@ -38,6 +38,7 @@ model Event {
   eventCode      String    @unique @map("event_code")
   name           String
   venue          String
+  venueLink      String?   @map("venue_link")
   category       String
   eventDate      DateTime  @map("event_date")
   ticketPrice    Decimal   @db.Decimal(10, 2) @map("ticket_price")
