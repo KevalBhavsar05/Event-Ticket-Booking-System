@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { AuthController } from '../controllers/auth.controller';
+import { authenticate } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validateRequest';
 import { PrismaUserRepository } from '../repositories/user.repository';
 import { AuthService } from '../services/auth.service';
@@ -24,6 +25,7 @@ export function createAuthRouter(controller?: AuthController): Router {
   const router = Router();
   router.post('/register', validateRequest({ body: registerSchema }), authController.register);
   router.post('/login', validateRequest({ body: loginSchema }), authController.login);
+  router.get('/me', authenticate, authController.me);
   return router;
 }
 

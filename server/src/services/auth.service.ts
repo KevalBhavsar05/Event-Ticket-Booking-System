@@ -79,6 +79,15 @@ export class AuthService {
     return this.buildAuthResult(user);
   }
 
+  async getCurrentUser(userId: string): Promise<PublicUser> {
+    const user = await this.userRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedError('User account not found');
+    }
+
+    return this.toPublicUser(user);
+  }
+
   private normalizeEmail(email: string): string {
     return email.trim().toLowerCase();
   }
