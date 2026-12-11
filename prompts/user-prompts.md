@@ -1,0 +1,23 @@
+# User Prompts Log
+
+## Prompt 1
+
+I am making TDD Kata: Event Ticket Booking System.
+Tech stack :
+Backend: Nodejs, Express(Typescript), postgresql(neondb), jest+supertest for testing, zod for validation.
+Frontend: Vite+React(typescipt), Shadcn ui, tailwindcss, tanstack query, tanstack table, lucid react for icons.
+
+
+Note: 
+- I want to folllow the folder structure mentioned in pdf.
+- I have to follow the Process & Technical Guidelines:3. Git & Version Control
+  Use Git for version control. Commit your changes frequently with clear, descriptive messages that narrate your development journey.
+  4. AI Usage Policy (Important)
+  We believe AI is a critical tool in the modern software development lifecycle. You are encouraged and expected to use AI tools. However, you must be transparent about it.
+  1. Test-Driven Development (TDD)
+  Write tests before implementing functionality. We expect to see a clear "Red-Green-Refactor" pattern in your commit history, especially for the backend logic. Aim for high test coverage with meaningful test cases.
+  2. Clean Coding Practices
+  Write clean, readable, and maintainable code. Follow SOLID principles and other best practices in software design. Your code should be well-documented with meaningful comments and clear naming conventions. 
+- Also want to maintain deliverables..
+So I will start building it from backend first. And will do backend setup first.
+Keep prompt folder/file uptodate(Only prompts i give you have to be there).

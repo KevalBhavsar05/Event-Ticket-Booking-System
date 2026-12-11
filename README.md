@@ -1,0 +1,126 @@
+# Event Ticket Booking System (TDD Kata)
+
+A full-stack Event Ticket Booking System built using Test-Driven Development (TDD), clean coding practices (SOLID principles), and transparent AI-assisted workflows.
+
+## Tech Stack
+
+### Backend (`server/`)
+- **Runtime & Framework:** Node.js, Express, TypeScript
+- **Database & ORM:** PostgreSQL (NeonDB), Prisma ORM
+- **Validation:** Zod
+- **Authentication:** JWT + bcryptjs
+- **Testing:** Jest + Supertest
+
+### Frontend (`client/`)
+- **Framework:** Vite + React (TypeScript)
+- **Styling & UI:** Tailwind CSS, shadcn/ui, Lucide React
+- **Data Fetching & Tables:** TanStack Query, TanStack Table
+
+---
+
+## Project Structure
+
+```text
+.
+├── server/                 # Express + TypeScript REST API & Prisma schema
+│   ├── prisma/             # Prisma schema & migrations
+│   └── src/
+│       ├── config/         # Environment & Prisma client setup
+│       ├── controllers/    # HTTP request/response handlers
+│       ├── errors/         # Custom application error classes
+│       ├── middlewares/    # Auth, role-guard, validation & error middleware
+│       ├── repositories/   # Database access layer
+│       ├── routes/         # Express route definitions
+│       ├── services/       # Business logic layer
+│       ├── types/          # Shared TypeScript definitions
+│       └── validators/     # Zod validation schemas
+├── client/                 # Vite + React frontend SPA (upcoming)
+├── prompts/                # AI prompt logs & raw session transcripts
+├── docs/                   # Screenshots & test reports
+└── README.md
+```
+
+---
+
+## Local Setup & Running Instructions
+
+### Prerequisites
+- Node.js (v20+ recommended)
+- PostgreSQL database (e.g., [NeonDB](https://neon.tech))
+
+### 1. Backend Setup (`server/`)
+```bash
+cd server
+npm install
+```
+
+Copy the environment template and configure your credentials:
+```bash
+cp .env.example .env
+```
+
+Fill in `DATABASE_URL`, `TEST_DATABASE_URL`, and `JWT_SECRET` in `server/.env`.
+
+Generate the Prisma client and apply migrations:
+```bash
+npx prisma generate
+npx prisma migrate dev
+```
+
+Run the development server:
+```bash
+npm run dev
+```
+
+Run the test suite:
+```bash
+npm test
+npm run test:coverage
+```
+
+### 2. Frontend Setup (`client/`)
+> Coming soon once the backend API is complete.
+
+---
+
+## API Endpoints Overview
+
+- **Health:** `GET /api/health`
+- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`
+- **Events (Protected):**
+  - `POST /api/events` (Admin)
+  - `GET /api/events`
+  - `GET /api/events/search`
+  - `PUT /api/events/:id` (Admin)
+  - `DELETE /api/events/:id` (Admin)
+- **Bookings (Protected):**
+  - `POST /api/events/:id/book`
+  - `POST /api/events/:id/add-seats` (Admin)
+  - `GET /api/bookings/me`
+  - `POST /api/bookings/:id/cancel`
+
+---
+
+## Test Report
+
+> Test execution output and coverage reports will be updated here and in `docs/test-report.md` as features are implemented.
+
+---
+
+## Screenshots
+
+> Screenshots of the finished application will be added here once the frontend is complete.
+
+---
+
+## My AI Usage
+
+### AI Tools Used
+- **Antigravity (Gemini):** AI coding assistant used inside the IDE.
+
+### How I Used AI
+- **Project & Backend Setup:** Used Antigravity to scaffold the initial repository structure, TypeScript/Express configuration, Jest + Supertest testing setup, Prisma database schema for NeonDB PostgreSQL, and clean layered architecture (`controllers`, `services`, `repositories`, `validators`, `middlewares`).
+- *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
+
+### Reflection on Workflow Impact
+- AI accelerated boilerplate setup (TypeScript, Jest, Prisma, and Express middleware configuration) while letting me focus on strict Red-Green-Refactor TDD cycles, business rules, and clean architecture boundaries. Every generated piece is verified through automated tests and reviewed carefully before committing.
