@@ -6,7 +6,13 @@ import {
   IBookingRepository,
 } from '../repositories/booking.repository';
 import { EventRecord, IEventRepository } from '../repositories/event.repository';
+import { IUserRepository } from '../repositories/user.repository';
 import { generateBookingCode } from '../utils/codeGenerator';
+import { IMailService } from './mail.service';
+import {
+  buildBookingCancellationEmail,
+  buildBookingConfirmationEmail,
+} from './mail.templates';
 
 export type BookingDto = BookingWithEventRecord;
 
@@ -70,7 +76,9 @@ const MAX_CODE_GENERATION_ATTEMPTS = 10;
 export class BookingService {
   constructor(
     private readonly bookingRepository: IBookingRepository,
-    private readonly eventRepository: IEventRepository
+    private readonly eventRepository: IEventRepository,
+    private readonly userRepository?: IUserRepository,
+    private readonly mailService?: IMailService
   ) {}
 
   async bookTickets(
@@ -107,7 +115,7 @@ export class BookingService {
     const totalPrice = this.calculateTotalPrice(event.ticketPrice, tickets);
     const bookingCode = await this.generateUniqueBookingCode();
 
-    return this.bookingRepository.bookTicketsAtomically({
+    const booking = await this.bookingRepository.bookTicketsAtomically({
       bookingCode,
       userId,
       eventId,
@@ -115,6 +123,9 @@ export class BookingService {
       totalPrice,
       now,
     });
+
+    await this.sendBookingNotification('CONFIRMED', booking);
+    return booking;
   }
 
   async getUserBookings(userId: string): Promise<BookingDto[]> {
@@ -149,12 +160,15 @@ export class BookingService {
       throw new BadRequestError('Cannot cancel a booking after the event has started');
     }
 
-    return this.bookingRepository.cancelBookingAtomically({
+    const cancelled = await this.bookingRepository.cancelBookingAtomically({
       bookingId: booking.id,
       userId,
       eventId: booking.eventId,
       tickets: booking.tickets,
     });
+
+    await this.sendBookingNotification('CANCELLED', cancelled);
+    return cancelled;
   }
 
   async getAdminBookingMetrics(now: Date = new Date()): Promise<AdminBookingMetricsDto> {
@@ -297,6 +311,51 @@ export class BookingService {
       500,
       'CODE_GENERATION_FAILED'
     );
+  }
+
+  private async sendBookingNotification(
+    type: 'CONFIRMED' | 'CANCELLED',
+    booking: BookingWithEventRecord
+  ): Promise<void> {
+    if (!this.userRepository || !this.mailService) {
+      return;
+    }
+
+    try {
+      const user = await this.userRepository.findById(booking.userId);
+      if (!user) {
+        return;
+      }
+
+      const emailParams = {
+        name: user.name,
+        bookingCode: booking.bookingCode,
+        eventCode: booking.event.eventCode,
+        eventName: booking.event.name,
+        venue: booking.event.venue,
+        venueLink: booking.event.venueLink,
+        eventDate: booking.event.eventDate,
+        tickets: booking.tickets,
+        totalPrice: booking.totalPrice,
+      };
+
+      const rendered =
+        type === 'CONFIRMED'
+          ? buildBookingConfirmationEmail(emailParams)
+          : buildBookingCancellationEmail(emailParams);
+
+      await this.mailService.sendMail({
+        to: user.email,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
+      });
+    } catch (error) {
+      console.warn(
+        `Failed to send booking ${type.toLowerCase()} email for ${booking.bookingCode}:`,
+        error instanceof Error ? error.message : error
+      );
+    }
   }
 
   private calculateTotalPrice(ticketPrice: number, tickets: number): number {

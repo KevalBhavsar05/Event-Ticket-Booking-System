@@ -4,7 +4,9 @@ import { authenticate, requireAdmin } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validateRequest';
 import { PrismaBookingRepository } from '../repositories/booking.repository';
 import { PrismaEventRepository } from '../repositories/event.repository';
+import { PrismaUserRepository } from '../repositories/user.repository';
 import { BookingService } from '../services/booking.service';
+import { createDefaultMailService } from '../services/mail.service';
 import { bookingIdParamSchema } from '../validators/booking.validator';
 
 /**
@@ -14,7 +16,12 @@ export function createBookingRouter(controller?: BookingController): Router {
   const bookingController =
     controller ??
     new BookingController(
-      new BookingService(new PrismaBookingRepository(), new PrismaEventRepository())
+      new BookingService(
+        new PrismaBookingRepository(),
+        new PrismaEventRepository(),
+        new PrismaUserRepository(),
+        createDefaultMailService()
+      )
     );
 
   const router = Router();

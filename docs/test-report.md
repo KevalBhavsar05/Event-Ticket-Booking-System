@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Command:** `npm --prefix server run test:coverage`
-**Result:** **21 passed / 21 total test suites** | **157 passed / 157 total tests**
+**Result:** **23 passed / 23 total test suites** | **163 passed / 163 total tests**
 
 ## Coverage Summary
 
@@ -28,10 +28,11 @@
 | `src/middlewares/errorHandler.ts` | 54.54 | 37.50 | 100.00 | 54.54 |
 | `src/config/*` | 80.00 | 71.42 | 75.00 | 81.57 |
 
-## Test Suites Executed (21 Suites / 157 Tests)
+## Test Suites Executed (23 Suites / 163 Tests)
 
-### Unit Tests (7 Suites)
+### Unit Tests (8 Suites)
 - `tests/unit/codeGenerator.test.ts` — `generateEventCode` & `generateBookingCode` format, unambiguous charset, and uniqueness
+- `tests/unit/mail.templates.test.ts` — Booking confirmation & cancellation INR email templates and HTML escaping
 - `tests/unit/auth.helpers.test.ts` — `JwtTokenService` & `BcryptPasswordService`
 - `tests/unit/auth.service.test.ts` — `AuthService` (`register`, `login`, `getCurrentUser`)
 - `tests/unit/auth.middleware.test.ts` — `authenticate`, `requireRole`, `requireAdmin`
@@ -39,7 +40,8 @@
 - `tests/unit/booking.service.test.ts` — `BookingService` (`bookTickets` with unique auto-generated `bookingCode`, `getUserBookings`, `cancelBooking`)
 - `tests/unit/mailer.test.ts` — Nodemailer testing (`jsonTransport`) & live SMTP configurations and `NodemailerMailService`
 
-### Integration Tests Against Live PostgreSQL (14 Suites)
+### Integration Tests Against Live PostgreSQL (15 Suites)
+- `tests/integration/bookings.email.test.ts` — Automated booking confirmation & cancellation email delivery to user via Nodemailer
 - `tests/integration/admin.bookings.test.ts` — `GET /api/bookings/metrics` & `GET /api/events/:id/bookings` (Admin RBAC, global & event-wise booking metrics, completed events count, and per-booking customer details)
 - `tests/integration/health.test.ts` — `GET /api/health` & 404 fallback
 - `tests/integration/auth.register.test.ts` — `POST /api/auth/register`

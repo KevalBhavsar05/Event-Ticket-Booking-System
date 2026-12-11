@@ -5,8 +5,10 @@ import { authenticate, requireAdmin } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validateRequest';
 import { PrismaBookingRepository } from '../repositories/booking.repository';
 import { PrismaEventRepository } from '../repositories/event.repository';
+import { PrismaUserRepository } from '../repositories/user.repository';
 import { BookingService } from '../services/booking.service';
 import { EventService } from '../services/event.service';
+import { createDefaultMailService } from '../services/mail.service';
 import { bookTicketsSchema } from '../validators/booking.validator';
 import {
   addSeatsSchema,
@@ -27,7 +29,14 @@ export function createEventRouter(
   const eventController = controller ?? new EventController(new EventService(eventRepository));
   const resolvedBookingController =
     bookingController ??
-    new BookingController(new BookingService(new PrismaBookingRepository(), eventRepository));
+    new BookingController(
+      new BookingService(
+        new PrismaBookingRepository(),
+        eventRepository,
+        new PrismaUserRepository(),
+        createDefaultMailService()
+      )
+    );
 
   const router = Router();
 
