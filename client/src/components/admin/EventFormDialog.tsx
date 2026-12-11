@@ -252,13 +252,13 @@ export function EventFormDialog({
               </div>
 
               <div className="space-y-1.5 sm:col-span-1">
-                <Label htmlFor="event-price">Ticket Price ($)</Label>
+                <Label htmlFor="event-price">Ticket Price (₹)</Label>
                 <Input
                   id="event-price"
                   type="number"
                   min="0"
                   step="0.01"
-                  placeholder="75.00"
+                  placeholder="999.00"
                   className="h-9 text-xs"
                   aria-invalid={Boolean(fieldErrors.ticketPrice)}
                   value={values.ticketPrice}

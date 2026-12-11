@@ -197,7 +197,7 @@ export function EventFiltersBar({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="filter-min-price">Min Price ($)</Label>
+              <Label htmlFor="filter-min-price">Min Price (₹)</Label>
               <Input
                 id="filter-min-price"
                 type="number"
@@ -211,13 +211,13 @@ export function EventFiltersBar({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="filter-max-price">Max Price ($)</Label>
+              <Label htmlFor="filter-max-price">Max Price (₹)</Label>
               <Input
                 id="filter-max-price"
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="500.00"
+                placeholder="5000.00"
                 className="h-9 text-xs"
                 value={draft.maxPrice ?? ''}
                 onChange={(e) => setDraft((prev) => ({ ...prev, maxPrice: e.target.value }))}

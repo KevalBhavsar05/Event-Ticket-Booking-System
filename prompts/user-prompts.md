@@ -154,3 +154,7 @@ remove grid from black cards
 ## Prompt 33
 
 Make Event Code to be auto generated and it should be unique. and do same for booking code for each of the bookings.
+
+## Prompt 34
+
+Price must be INR

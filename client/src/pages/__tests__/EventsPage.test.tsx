@@ -150,13 +150,13 @@ describe('EventsPage (dashboard, search/filter, and booking modal)', () => {
     const bookButton = await screen.findByRole('button', { name: /book tickets/i });
     fireEvent.click(bookButton);
 
-    expect(await screen.findByTestId('booking-total-price')).toHaveTextContent('$80.00');
+    expect(await screen.findByTestId('booking-total-price')).toHaveTextContent('₹80.00');
 
     const plusBtn = screen.getByRole('button', { name: /increase ticket count/i });
     fireEvent.click(plusBtn);
     fireEvent.click(plusBtn);
 
-    expect(screen.getByTestId('booking-total-price')).toHaveTextContent('$240.00');
+    expect(screen.getByTestId('booking-total-price')).toHaveTextContent('₹240.00');
 
     fireEvent.click(screen.getByRole('button', { name: /review & book/i }));
     expect(await screen.findByText(/confirm ticket booking\?/i)).toBeInTheDocument();
