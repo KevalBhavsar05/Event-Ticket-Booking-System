@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import { EventController } from '../controllers/event.controller';
+import { authenticate, requireAdmin } from '../middlewares/auth.middleware';
+import { validateRequest } from '../middlewares/validateRequest';
+import { PrismaEventRepository } from '../repositories/event.repository';
+import { EventService } from '../services/event.service';
+import { createEventSchema } from '../validators/event.validator';
+
+/**
+ * Factory for the events router allowing dependency injection in tests.
+ */
+export function createEventRouter(controller?: EventController): Router {
+  const eventController =
+    controller ?? new EventController(new EventService(new PrismaEventRepository()));
+
+  const router = Router();
+
+  router.post(
+    '/',
+    authenticate,
+    requireAdmin,
+    validateRequest({ body: createEventSchema }),
+    eventController.create
+  );
+  router.get('/', authenticate, eventController.listUpcoming);
+
+  return router;
+}
+
+export const eventRouter = createEventRouter();
