@@ -1,0 +1,46 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Toaster } from 'sonner';
+import { Navbar } from '@/components/layout/Navbar';
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { AuthProvider } from '@/context/AuthContext';
+import { queryClient } from '@/lib/queryClient';
+import { AdminEventsPage } from '@/pages/AdminEventsPage';
+import { EventsPage } from '@/pages/EventsPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { MyBookingsPage } from '@/pages/MyBookingsPage';
+import { RegisterPage } from '@/pages/RegisterPage';
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <div className="flex min-h-screen flex-col bg-background">
+            <Navbar />
+            <main className="flex-1">
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+
+                <Route element={<ProtectedRoute />}>
+                  <Route path="/" element={<EventsPage />} />
+                  <Route path="/bookings" element={<MyBookingsPage />} />
+                </Route>
+
+                <Route element={<ProtectedRoute requireAdmin />}>
+                  <Route path="/admin" element={<AdminEventsPage />} />
+                </Route>
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </main>
+          </div>
+          <Toaster richColors position="top-right" />
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

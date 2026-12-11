@@ -86,7 +86,18 @@ npm run test:coverage
 ```
 
 ### 2. Frontend Setup (`client/`)
-> Coming soon once the backend API is complete.
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The frontend runs on `http://localhost:5173` and proxies `/api/*` requests to `http://localhost:5000` by default (or configure `VITE_API_BASE_URL` in `client/.env` from `client/.env.example`).
+
+Build for production:
+```bash
+npm run build
+```
 
 ---
 
@@ -132,6 +143,7 @@ npm run test:coverage
 - **Authentication (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and JWT/RBAC auth middlewares (`authenticate`, `requireRole`, `requireAdmin`) with Zod validation, bcryptjs password hashing, and JWT verification.
 - **Events Management (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/events` (Admin-only with unique `eventCode` enforcement), `GET /api/events` (authenticated upcoming-only chronological listing), `GET /api/events/search` (multi-criteria search by name, venue, category, date range, and price range), `PUT /api/events/:id` (Admin-only update with duplicate `eventCode` protection), `DELETE /api/events/:id` (Admin-only deletion), and `POST /api/events/:id/add-seats` (Admin-only atomic seat increment).
 - **Bookings (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/events/:id/book` (atomic Prisma seat-decrement transactions, price-at-booking calculation, past-event prevention, concurrency safety), `GET /api/bookings/me` (user-scoped bookings history with nested event details), and `POST /api/bookings/:id/cancel` (strict owner-only cancellation before event start, atomic seat restoration, and double-cancel concurrency safety).
+- **Frontend Setup:** Used Antigravity to scaffold the Vite + React (TypeScript) SPA in `client/` with Tailwind CSS, shadcn/ui-style Radix primitives, TanStack Query, TanStack Table (`DataTable`), Lucide React icons, typed API client, and JWT `AuthContext` + protected routing.
 - *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
 
 ### Reflection on Workflow Impact

@@ -87,3 +87,7 @@ POST /api/bookings/:id/cancel
 ## Prompt 17
 
 Add a Prisma seed script (server/prisma/seed.ts) to create a default Admin account and sample upcoming events for easy testing and demoing.
+
+## Prompt 18
+
+Setup Frontend

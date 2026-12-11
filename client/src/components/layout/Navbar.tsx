@@ -1,0 +1,107 @@
+import { CalendarDays, LogOut, ShieldCheck, Ticket } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
+import { cn } from '@/lib/utils';
+
+export function Navbar() {
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    cn(
+      'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+      isActive
+        ? 'bg-primary/10 text-primary'
+        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+    );
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-card/85 backdrop-blur-md">
+      <div className="container flex h-16 items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+            <Ticket className="h-5 w-5" />
+          </div>
+          <span className="font-display text-lg font-bold tracking-tight text-foreground">
+            EventPulse
+          </span>
+        </Link>
+
+        {isAuthenticated && (
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+            <NavLink to="/" end className={navLinkClass}>
+              <CalendarDays className="h-4 w-4" />
+              Upcoming Events
+            </NavLink>
+            <NavLink to="/bookings" className={navLinkClass}>
+              <Ticket className="h-4 w-4" />
+              My Bookings
+            </NavLink>
+            {isAdmin && (
+              <NavLink to="/admin" className={navLinkClass}>
+                <ShieldCheck className="h-4 w-4" />
+                Admin Panel
+              </NavLink>
+            )}
+          </nav>
+        )}
+
+        <div className="flex items-center gap-3">
+          {isAuthenticated && user ? (
+            <>
+              <div className="hidden items-center gap-2 text-right sm:flex">
+                <div className="leading-tight">
+                  <p className="text-sm font-semibold text-foreground">{user.name}</p>
+                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                </div>
+                <Badge variant={isAdmin ? 'default' : 'secondary'}>{user.role}</Badge>
+              </div>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Sign Out</span>
+              </Button>
+            </>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/login">Sign In</Link>
+              </Button>
+              <Button size="sm" asChild>
+                <Link to="/register">Create Account</Link>
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {isAuthenticated && (
+        <nav
+          className="container flex items-center gap-1 overflow-x-auto border-t border-border/60 py-2 md:hidden"
+          aria-label="Mobile navigation"
+        >
+          <NavLink to="/" end className={navLinkClass}>
+            <CalendarDays className="h-4 w-4" />
+            Events
+          </NavLink>
+          <NavLink to="/bookings" className={navLinkClass}>
+            <Ticket className="h-4 w-4" />
+            My Bookings
+          </NavLink>
+          {isAdmin && (
+            <NavLink to="/admin" className={navLinkClass}>
+              <ShieldCheck className="h-4 w-4" />
+              Admin
+            </NavLink>
+          )}
+        </nav>
+      )}
+    </header>
+  );
+}
