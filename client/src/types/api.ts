@@ -29,6 +29,7 @@ export interface EventItem {
 
 export interface BookingItem {
   id: string;
+  bookingCode: string;
   userId: string;
   eventId: string;
   tickets: number;
@@ -49,7 +50,7 @@ export interface EventSearchParams {
 }
 
 export interface CreateEventPayload {
-  eventCode: string;
+  eventCode?: string;
   name: string;
   venue: string;
   category: string;

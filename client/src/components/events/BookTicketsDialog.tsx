@@ -58,7 +58,7 @@ export function BookTicketsDialog({
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['bookings', 'me'] });
       toast.success(
-        `Booked ${data.booking.tickets} ticket(s) for ${data.booking.event.name} (${formatCurrency(data.booking.totalPrice)})!`
+        `Booked ${data.booking.tickets} ticket(s) for ${data.booking.event.name} (${formatCurrency(data.booking.totalPrice)}) — Ref: ${data.booking.bookingCode}`
       );
       setConfirmOpen(false);
       onOpenChange(false);
@@ -222,7 +222,7 @@ export function BookTicketsDialog({
         onOpenChange={setConfirmOpen}
         eyebrow="Confirm Reservation"
         title="Confirm ticket booking?"
-        description="Please review your reservation details before locking in your seats."
+        description="Please review your reservation details before locking in your seats. A unique booking code will be generated automatically."
         summary={
           <>
             <div className="flex items-center justify-between gap-2">

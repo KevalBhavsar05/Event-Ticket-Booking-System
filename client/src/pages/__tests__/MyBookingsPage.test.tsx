@@ -20,6 +20,7 @@ const bookedAt = new Date().toISOString();
 const MOCK_BOOKINGS: BookingItem[] = [
   {
     id: 'bk-cancellable',
+    bookingCode: 'BKG-K9M4P2Q7',
     userId: 'u-1',
     eventId: 'evt-1',
     tickets: 2,
@@ -41,6 +42,7 @@ const MOCK_BOOKINGS: BookingItem[] = [
   },
   {
     id: 'bk-cancelled',
+    bookingCode: 'BKG-R3T5V7W9',
     userId: 'u-1',
     eventId: 'evt-2',
     tickets: 1,
@@ -62,6 +64,7 @@ const MOCK_BOOKINGS: BookingItem[] = [
   },
   {
     id: 'bk-past',
+    bookingCode: 'BKG-X2Y4Z6A8',
     userId: 'u-1',
     eventId: 'evt-3',
     tickets: 3,
@@ -106,6 +109,9 @@ describe('MyBookingsPage (TanStack Table & cancellation confirmation)', () => {
     renderMyBookingsPage();
 
     expect(await screen.findByText('Neon Pulse World Tour')).toBeInTheDocument();
+    expect(screen.getByText('BKG-K9M4P2Q7')).toBeInTheDocument();
+    expect(screen.getByText('BKG-R3T5V7W9')).toBeInTheDocument();
+    expect(screen.getByText('BKG-X2Y4Z6A8')).toBeInTheDocument();
     expect(screen.getByText('Championship Exhibition')).toBeInTheDocument();
     expect(screen.getByText('Past Tech Summit')).toBeInTheDocument();
 

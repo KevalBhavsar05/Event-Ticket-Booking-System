@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Command:** `npm --prefix server run test:coverage`
-**Result:** **19 passed / 19 total test suites** | **128 passed / 128 total tests**
+**Result:** **20 passed / 20 total test suites** | **138 passed / 138 total tests**
 
 ## Coverage Summary
 
@@ -28,14 +28,15 @@
 | `src/middlewares/errorHandler.ts` | 54.54 | 37.50 | 100.00 | 54.54 |
 | `src/config/*` | 80.00 | 71.42 | 75.00 | 81.57 |
 
-## Test Suites Executed (17 Suites / 107 Tests)
+## Test Suites Executed (20 Suites / 138 Tests)
 
-### Unit Tests (6 Suites)
+### Unit Tests (7 Suites)
+- `tests/unit/codeGenerator.test.ts` — `generateEventCode` & `generateBookingCode` format, unambiguous charset, and uniqueness
 - `tests/unit/auth.helpers.test.ts` — `JwtTokenService` & `BcryptPasswordService`
 - `tests/unit/auth.service.test.ts` — `AuthService` (`register`, `login`, `getCurrentUser`)
 - `tests/unit/auth.middleware.test.ts` — `authenticate`, `requireRole`, `requireAdmin`
-- `tests/unit/event.service.test.ts` — `EventService` (`createEvent`, `getUpcomingEvents`, `searchEvents`, `updateEvent`, `deleteEvent`, `addSeats`)
-- `tests/unit/booking.service.test.ts` — `BookingService` (`bookTickets`, `getUserBookings`, `cancelBooking`)
+- `tests/unit/event.service.test.ts` — `EventService` (`createEvent` with unique auto-generated/explicit `eventCode`, `getUpcomingEvents`, `searchEvents`, `updateEvent`, `deleteEvent`, `addSeats`)
+- `tests/unit/booking.service.test.ts` — `BookingService` (`bookTickets` with unique auto-generated `bookingCode`, `getUserBookings`, `cancelBooking`)
 - `tests/unit/mailer.test.ts` — Nodemailer testing (`jsonTransport`) & live SMTP configurations and `NodemailerMailService`
 
 ### Integration Tests Against Live PostgreSQL (13 Suites)
@@ -64,6 +65,6 @@
 - `src/pages/__tests__/AuthPages.test.tsx` (4 tests) — Login & Register Zod validation, demo quick-fill, 401 alert handling, password mismatch check, JWT session persistence, and dashboard redirect.
 - `src/pages/__tests__/ForgotPasswordPage.test.tsx` (3 tests) — Login link to Forgot Password, 2-step OTP request & reset validation, password reset confirmation dialog, invalid/expired OTP alert, and redirect to `/login`.
 - `src/pages/__tests__/EventsPage.test.tsx` (3 tests) — Upcoming events rendering, disabled `"Book"` button for sold-out and already-started events, search/filter API integration, and Book Tickets modal + booking confirmation dialog.
-- `src/pages/__tests__/MyBookingsPage.test.tsx` (3 tests) — TanStack Table bookings display, `"Cancel"` button shown strictly on upcoming confirmed bookings, status filter tabs, and cancel confirmation dialog.
-- `src/pages/__tests__/AdminEventsPage.test.tsx` (5 tests) — Admin TanStack Table, Add Event + confirmation, Edit Event + confirmation, Add Seats + confirmation, Delete Event + confirmation, and disabled past dates + future-date validation.
+- `src/pages/__tests__/MyBookingsPage.test.tsx` (3 tests) — TanStack Table bookings display (including unique `bookingCode` column), `"Cancel"` button shown strictly on upcoming confirmed bookings, status filter tabs, and cancel confirmation dialog.
+- `src/pages/__tests__/AdminEventsPage.test.tsx` (5 tests) — Admin TanStack Table, Add Event (auto-generated unique `eventCode`) + confirmation, Edit Event (read-only `eventCode`) + confirmation, Add Seats + confirmation, Delete Event + confirmation, and disabled past dates + future-date validation.
 - `src/components/layout/__tests__/Navbar.test.tsx` (1 test) — Sign Out confirmation dialog verifying session is preserved until confirmed.

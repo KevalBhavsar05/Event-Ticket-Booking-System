@@ -135,6 +135,7 @@ describe('EventsPage (dashboard, search/filter, and booking modal)', () => {
     vi.mocked(bookingsService.book).mockResolvedValueOnce({
       booking: {
         id: 'bk-1',
+        bookingCode: 'BKG-A2B3C4D5',
         userId: 'u-1',
         eventId: 'evt-1',
         tickets: 3,

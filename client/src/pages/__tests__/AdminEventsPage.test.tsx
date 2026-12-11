@@ -76,10 +76,10 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
 
     fireEvent.click(screen.getByRole('button', { name: /add event/i }));
     expect(await screen.findByText(/add new event/i)).toBeInTheDocument();
+    expect(screen.getByTestId('event-code-auto')).toHaveTextContent(
+      /auto-generated \(unique\)/i
+    );
 
-    fireEvent.change(screen.getByLabelText(/event code/i), {
-      target: { value: 'thtr-2027-99' },
-    });
     fireEvent.change(screen.getByLabelText(/category/i), {
       target: { value: 'theatre' },
     });
@@ -108,7 +108,6 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     await waitFor(() => {
       expect(eventsService.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          eventCode: 'THTR-2027-99',
           name: 'Hamlet Live',
           venue: 'Royal Theatre',
           category: 'theatre',
@@ -116,6 +115,8 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
           seatsAvailable: 100,
         })
       );
+      const sentPayload = vi.mocked(eventsService.create).mock.calls[0][0];
+      expect(sentPayload.eventCode).toBeUndefined();
     });
   });
 
@@ -133,6 +134,7 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
 
     const nameInput = await screen.findByLabelText(/event name/i);
     expect(nameInput).toHaveValue('Neon Pulse World Tour');
+    expect(screen.getByTestId('event-code-readonly')).toHaveTextContent('CONC-2027-01');
 
     fireEvent.change(nameInput, { target: { value: 'Neon Pulse Encore' } });
     fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
@@ -209,9 +211,6 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     expect(dateInput).toHaveAttribute('min');
     expect(dateInput.getAttribute('min')).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
 
-    fireEvent.change(screen.getByLabelText(/event code/i), {
-      target: { value: 'PAST-2020' },
-    });
     fireEvent.change(screen.getByLabelText(/event name/i), {
       target: { value: 'Expired Concert' },
     });

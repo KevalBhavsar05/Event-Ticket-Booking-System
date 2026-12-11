@@ -42,7 +42,7 @@ export function CancelBookingDialog({
       void queryClient.invalidateQueries({ queryKey: ['bookings', 'me'] });
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       toast.success(
-        `Cancelled ${data.booking.tickets} ticket(s) for ${data.booking.event.name}. Seats have been returned.`
+        `Cancelled ${data.booking.tickets} ticket(s) for ${data.booking.event.name} (${data.booking.bookingCode}). Seats have been returned.`
       );
       onOpenChange(false);
     },
@@ -78,6 +78,12 @@ export function CancelBookingDialog({
         </DialogHeader>
 
         <div className="space-y-2 border border-border bg-muted/40 p-3 text-xs">
+          <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-2">
+            <span className="text-[11px] text-muted-foreground">Booking Code</span>
+            <span className="font-mono text-xs font-semibold text-foreground">
+              {booking.bookingCode}
+            </span>
+          </div>
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold text-foreground">{booking.event.name}</span>
             <span className="font-mono text-[11px] text-muted-foreground">

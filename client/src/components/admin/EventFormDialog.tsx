@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, PlusCircle, Save } from 'lucide-react';
+import { AlertCircle, PlusCircle, Save, Sparkles } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,6 @@ interface EventFormDialogProps {
 }
 
 const EMPTY_FORM: EventFormRawValues = {
-  eventCode: '',
   name: '',
   venue: '',
   category: 'concert',
@@ -70,7 +69,6 @@ export function EventFormDialog({
 
     if (mode === 'edit' && event) {
       setValues({
-        eventCode: event.eventCode,
         name: event.name,
         venue: event.venue,
         category: event.category,
@@ -148,8 +146,8 @@ export function EventFormDialog({
             </DialogTitle>
             <DialogDescription>
               {mode === 'edit'
-                ? 'Update event details. Event codes must remain unique across all events.'
-                : 'Create a new event that will appear in the upcoming events schedule.'}
+                ? 'Update event details. The unique event code is preserved automatically.'
+                : 'Create a new event. A unique event code will be auto-generated upon publishing.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -166,17 +164,22 @@ export function EventFormDialog({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="event-code">Event Code</Label>
-                <Input
-                  id="event-code"
-                  placeholder="CONC-2027-09"
-                  className="h-9 font-mono text-xs uppercase"
-                  aria-invalid={Boolean(fieldErrors.eventCode)}
-                  value={values.eventCode}
-                  onChange={(e) => updateField('eventCode', e.target.value)}
-                />
-                {fieldErrors.eventCode && (
-                  <p className="text-[11px] text-destructive">{fieldErrors.eventCode}</p>
+                <Label>Event Code</Label>
+                {mode === 'edit' && event ? (
+                  <div
+                    data-testid="event-code-readonly"
+                    className="flex h-9 items-center border border-border bg-muted/40 px-2.5 font-mono text-xs font-medium text-foreground"
+                  >
+                    {event.eventCode}
+                  </div>
+                ) : (
+                  <div
+                    data-testid="event-code-auto"
+                    className="flex h-9 items-center gap-1.5 border border-dashed border-border bg-muted/30 px-2.5 text-xs text-muted-foreground"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <span>Auto-generated (Unique)</span>
+                  </div>
                 )}
               </div>
 
@@ -328,7 +331,7 @@ export function EventFormDialog({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-foreground">{pendingPayload.name}</span>
                 <span className="font-mono text-[11px] text-muted-foreground">
-                  {pendingPayload.eventCode}
+                  {mode === 'edit' && event ? event.eventCode : 'Auto-generated'}
                 </span>
               </div>
               <p className="text-muted-foreground">

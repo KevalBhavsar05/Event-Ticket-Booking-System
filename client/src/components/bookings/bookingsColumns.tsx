@@ -14,6 +14,15 @@ export function createBookingColumns(
 ): ColumnDef<BookingItem>[] {
   return [
     {
+      accessorKey: 'bookingCode',
+      header: 'Booking Code',
+      cell: ({ row }) => (
+        <span className="inline-block border border-border bg-muted/50 px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+          {row.original.bookingCode}
+        </span>
+      ),
+    },
+    {
       id: 'eventName',
       accessorFn: (row) => row.event.name,
       header: 'Event',

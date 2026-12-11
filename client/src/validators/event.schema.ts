@@ -3,12 +3,6 @@ import { z } from 'zod';
 export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
 
 export const eventFormSchema = z.object({
-  eventCode: z
-    .string()
-    .trim()
-    .min(2, 'Event code must be at least 2 characters')
-    .max(50, 'Event code must be at most 50 characters')
-    .transform((value) => value.toUpperCase()),
   name: z
     .string()
     .trim()
@@ -50,7 +44,6 @@ export const addSeatsFormSchema = z.object({
 });
 
 export type EventFormRawValues = {
-  eventCode: string;
   name: string;
   venue: string;
   category: string;
