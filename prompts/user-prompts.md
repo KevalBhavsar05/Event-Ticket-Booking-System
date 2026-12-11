@@ -112,3 +112,7 @@ Now Build My Bookings UI: TanStack Table listing user bookings with status badge
 ## Prompt 23
 
 Now Build Admin Panel UI: TanStack Table + modals to Add, Edit, Delete events and Add Seats.
+
+## Prompt 24
+
+Put Confirmation Box At Every high value actions like Confirm book tickets,  Cancel Ticket, Add/Update Events, Sign out etc.

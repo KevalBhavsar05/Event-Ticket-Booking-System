@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Loader2, PlusCircle, Save } from 'lucide-react';
+import { AlertCircle, PlusCircle, Save } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { ConfirmActionDialog } from '@/components/ui/confirm-dialog';
 import {
   Dialog,
   DialogContent,
@@ -14,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiClientError } from '@/lib/api';
+import { formatCurrency, formatEventDate } from '@/lib/format';
 import { eventsService } from '@/services/api.services';
 import { CreateEventPayload, EventItem, UpdateEventPayload } from '@/types/api';
 import { extractFieldErrors } from '@/validators/auth.schema';
@@ -53,11 +55,15 @@ export function EventFormDialog({
     Partial<Record<keyof EventFormRawValues, string>>
   >({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [pendingPayload, setPendingPayload] = useState<CreateEventPayload | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setFieldErrors({});
     setFormError(null);
+    setPendingPayload(null);
+    setConfirmOpen(false);
 
     if (mode === 'edit' && event) {
       setValues({
@@ -88,9 +94,12 @@ export function EventFormDialog({
           ? `Updated "${data.event.name}" successfully.`
           : `Created "${data.event.name}" (${data.event.eventCode}).`
       );
+      setConfirmOpen(false);
+      setPendingPayload(null);
       onOpenChange(false);
     },
     onError: (error) => {
+      setConfirmOpen(false);
       if (error instanceof ApiClientError) {
         setFormError(error.message);
       } else {
@@ -119,187 +128,232 @@ export function EventFormDialog({
     }
 
     setFieldErrors({});
-    mutation.mutate({
+    setPendingPayload({
       ...parsed.data,
       eventDate: new Date(parsed.data.eventDate).toISOString(),
     });
+    setConfirmOpen(true);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader className="border-b border-border pb-3">
-          <DialogTitle className="font-display text-lg font-bold">
-            {mode === 'edit' ? 'Edit Event' : 'Add New Event'}
-          </DialogTitle>
-          <DialogDescription>
-            {mode === 'edit'
-              ? 'Update event details. Event codes must remain unique across all events.'
-              : 'Create a new event that will appear in the upcoming events schedule.'}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader className="border-b border-border pb-3">
+            <DialogTitle className="font-display text-lg font-bold">
+              {mode === 'edit' ? 'Edit Event' : 'Add New Event'}
+            </DialogTitle>
+            <DialogDescription>
+              {mode === 'edit'
+                ? 'Update event details. Event codes must remain unique across all events.'
+                : 'Create a new event that will appear in the upcoming events schedule.'}
+            </DialogDescription>
+          </DialogHeader>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {formError && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{formError}</span>
-            </div>
-          )}
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="event-code">Event Code</Label>
-              <Input
-                id="event-code"
-                placeholder="CONC-2027-09"
-                className="h-9 font-mono text-xs uppercase"
-                aria-invalid={Boolean(fieldErrors.eventCode)}
-                value={values.eventCode}
-                onChange={(e) => updateField('eventCode', e.target.value)}
-              />
-              {fieldErrors.eventCode && (
-                <p className="text-[11px] text-destructive">{fieldErrors.eventCode}</p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="event-category">Category</Label>
-              <select
-                id="event-category"
-                aria-invalid={Boolean(fieldErrors.category)}
-                value={values.category}
-                onChange={(e) => updateField('category', e.target.value)}
-                className="flex h-9 w-full rounded-none border border-input bg-transparent px-2.5 py-1 text-xs capitalize outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {formError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive"
               >
-                {EVENT_CATEGORIES.map((category) => (
-                  <option key={category} value={category} className="capitalize">
-                    {category}
-                  </option>
-                ))}
-              </select>
-              {fieldErrors.category && (
-                <p className="text-[11px] text-destructive">{fieldErrors.category}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="event-name">Event Name</Label>
-            <Input
-              id="event-name"
-              placeholder="Summer Rock Festival"
-              className="h-9 text-xs"
-              aria-invalid={Boolean(fieldErrors.name)}
-              value={values.name}
-              onChange={(e) => updateField('name', e.target.value)}
-            />
-            {fieldErrors.name && (
-              <p className="text-[11px] text-destructive">{fieldErrors.name}</p>
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{formError}</span>
+              </div>
             )}
-          </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="event-venue">Venue</Label>
-            <Input
-              id="event-venue"
-              placeholder="Madison Square Arena"
-              className="h-9 text-xs"
-              aria-invalid={Boolean(fieldErrors.venue)}
-              value={values.venue}
-              onChange={(e) => updateField('venue', e.target.value)}
-            />
-            {fieldErrors.venue && (
-              <p className="text-[11px] text-destructive">{fieldErrors.venue}</p>
-            )}
-          </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="event-code">Event Code</Label>
+                <Input
+                  id="event-code"
+                  placeholder="CONC-2027-09"
+                  className="h-9 font-mono text-xs uppercase"
+                  aria-invalid={Boolean(fieldErrors.eventCode)}
+                  value={values.eventCode}
+                  onChange={(e) => updateField('eventCode', e.target.value)}
+                />
+                {fieldErrors.eventCode && (
+                  <p className="text-[11px] text-destructive">{fieldErrors.eventCode}</p>
+                )}
+              </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1.5 sm:col-span-3">
-              <Label htmlFor="event-date">Date &amp; Time</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="event-category">Category</Label>
+                <select
+                  id="event-category"
+                  aria-invalid={Boolean(fieldErrors.category)}
+                  value={values.category}
+                  onChange={(e) => updateField('category', e.target.value)}
+                  className="flex h-9 w-full rounded-none border border-input bg-transparent px-2.5 py-1 text-xs capitalize outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
+                >
+                  {EVENT_CATEGORIES.map((category) => (
+                    <option key={category} value={category} className="capitalize">
+                      {category}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.category && (
+                  <p className="text-[11px] text-destructive">{fieldErrors.category}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="event-name">Event Name</Label>
               <Input
-                id="event-date"
-                type="datetime-local"
+                id="event-name"
+                placeholder="Summer Rock Festival"
                 className="h-9 text-xs"
-                aria-invalid={Boolean(fieldErrors.eventDate)}
-                value={values.eventDate}
-                onChange={(e) => updateField('eventDate', e.target.value)}
+                aria-invalid={Boolean(fieldErrors.name)}
+                value={values.name}
+                onChange={(e) => updateField('name', e.target.value)}
               />
-              {fieldErrors.eventDate && (
-                <p className="text-[11px] text-destructive">{fieldErrors.eventDate}</p>
+              {fieldErrors.name && (
+                <p className="text-[11px] text-destructive">{fieldErrors.name}</p>
               )}
             </div>
 
-            <div className="space-y-1.5 sm:col-span-1">
-              <Label htmlFor="event-price">Ticket Price ($)</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="event-venue">Venue</Label>
               <Input
-                id="event-price"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="75.00"
+                id="event-venue"
+                placeholder="Madison Square Arena"
                 className="h-9 text-xs"
-                aria-invalid={Boolean(fieldErrors.ticketPrice)}
-                value={values.ticketPrice}
-                onChange={(e) => updateField('ticketPrice', e.target.value)}
+                aria-invalid={Boolean(fieldErrors.venue)}
+                value={values.venue}
+                onChange={(e) => updateField('venue', e.target.value)}
               />
-              {fieldErrors.ticketPrice && (
-                <p className="text-[11px] text-destructive">{fieldErrors.ticketPrice}</p>
+              {fieldErrors.venue && (
+                <p className="text-[11px] text-destructive">{fieldErrors.venue}</p>
               )}
             </div>
 
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="event-seats">Seats Available</Label>
-              <Input
-                id="event-seats"
-                type="number"
-                min="0"
-                step="1"
-                placeholder="150"
-                className="h-9 text-xs"
-                aria-invalid={Boolean(fieldErrors.seatsAvailable)}
-                value={values.seatsAvailable}
-                onChange={(e) => updateField('seatsAvailable', e.target.value)}
-              />
-              {fieldErrors.seatsAvailable && (
-                <p className="text-[11px] text-destructive">{fieldErrors.seatsAvailable}</p>
-              )}
-            </div>
-          </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5 sm:col-span-3">
+                <Label htmlFor="event-date">Date &amp; Time</Label>
+                <Input
+                  id="event-date"
+                  type="datetime-local"
+                  className="h-9 text-xs"
+                  aria-invalid={Boolean(fieldErrors.eventDate)}
+                  value={values.eventDate}
+                  onChange={(e) => updateField('eventDate', e.target.value)}
+                />
+                {fieldErrors.eventDate && (
+                  <p className="text-[11px] text-destructive">{fieldErrors.eventDate}</p>
+                )}
+              </div>
 
-          <DialogFooter className="border-t border-border pt-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={mutation.isPending}
-              onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Saving...
-                </>
-              ) : mode === 'edit' ? (
-                <>
-                  <Save className="h-3.5 w-3.5" />
-                  Save Changes
-                </>
-              ) : (
-                <>
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  Create Event
-                </>
-              )}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+              <div className="space-y-1.5 sm:col-span-1">
+                <Label htmlFor="event-price">Ticket Price ($)</Label>
+                <Input
+                  id="event-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="75.00"
+                  className="h-9 text-xs"
+                  aria-invalid={Boolean(fieldErrors.ticketPrice)}
+                  value={values.ticketPrice}
+                  onChange={(e) => updateField('ticketPrice', e.target.value)}
+                />
+                {fieldErrors.ticketPrice && (
+                  <p className="text-[11px] text-destructive">{fieldErrors.ticketPrice}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="event-seats">Seats Available</Label>
+                <Input
+                  id="event-seats"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="150"
+                  className="h-9 text-xs"
+                  aria-invalid={Boolean(fieldErrors.seatsAvailable)}
+                  value={values.seatsAvailable}
+                  onChange={(e) => updateField('seatsAvailable', e.target.value)}
+                />
+                {fieldErrors.seatsAvailable && (
+                  <p className="text-[11px] text-destructive">{fieldErrors.seatsAvailable}</p>
+                )}
+              </div>
+            </div>
+
+            <DialogFooter className="border-t border-border pt-3">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={mutation.isPending}
+                onClick={() => onOpenChange(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={mutation.isPending}>
+                {mode === 'edit' ? (
+                  <>
+                    <Save className="h-3.5 w-3.5" />
+                    Save Changes
+                  </>
+                ) : (
+                  <>
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    Create Event
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmActionDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        eyebrow={mode === 'edit' ? 'Confirm Event Update' : 'Confirm New Event'}
+        title={mode === 'edit' ? 'Save changes to this event?' : 'Publish this new event?'}
+        description={
+          mode === 'edit'
+            ? 'Updated schedule, pricing, or capacity will immediately take effect for all users.'
+            : 'This event will immediately become visible to users on the Upcoming Events dashboard.'
+        }
+        summary={
+          pendingPayload && (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-foreground">{pendingPayload.name}</span>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  {pendingPayload.eventCode}
+                </span>
+              </div>
+              <p className="text-muted-foreground">
+                {pendingPayload.venue} ·{' '}
+                <span className="capitalize">{pendingPayload.category}</span>
+              </p>
+              <p className="text-muted-foreground">
+                {formatEventDate(pendingPayload.eventDate)}
+              </p>
+              <div className="flex items-center justify-between border-t border-border/70 pt-2">
+                <span className="text-muted-foreground">
+                  {pendingPayload.seatsAvailable} seat(s)
+                </span>
+                <span className="font-display font-bold text-foreground">
+                  {formatCurrency(pendingPayload.ticketPrice)}
+                </span>
+              </div>
+            </>
+          )
+        }
+        cancelLabel="Back to Form"
+        confirmLabel={mode === 'edit' ? 'Confirm Update' : 'Confirm & Publish'}
+        isPending={mutation.isPending}
+        onConfirm={() => {
+          if (pendingPayload) {
+            mutation.mutate(pendingPayload);
+          }
+        }}
+      />
+    </>
   );
 }

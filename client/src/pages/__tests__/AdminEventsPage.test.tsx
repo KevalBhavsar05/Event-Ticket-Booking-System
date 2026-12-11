@@ -100,6 +100,10 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     });
 
     fireEvent.click(screen.getByRole('button', { name: /create event/i }));
+    expect(await screen.findByText(/publish this new event\?/i)).toBeInTheDocument();
+    expect(eventsService.create).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /confirm & publish/i }));
 
     await waitFor(() => {
       expect(eventsService.create).toHaveBeenCalledWith(
@@ -132,6 +136,10 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
 
     fireEvent.change(nameInput, { target: { value: 'Neon Pulse Encore' } });
     fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+    expect(await screen.findByText(/save changes to this event\?/i)).toBeInTheDocument();
+    expect(eventsService.update).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /confirm update/i }));
 
     await waitFor(() => {
       expect(eventsService.update).toHaveBeenCalledWith(
@@ -159,6 +167,10 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     expect(screen.getByTestId('projected-seats-total')).toHaveTextContent('50');
 
     fireEvent.click(screen.getByRole('button', { name: /^add seats$/i }));
+    expect(await screen.findByText(/add seats to this event\?/i)).toBeInTheDocument();
+    expect(eventsService.addSeats).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /confirm seat addition/i }));
 
     await waitFor(() => {
       expect(eventsService.addSeats).toHaveBeenCalledWith('evt-2', 50);

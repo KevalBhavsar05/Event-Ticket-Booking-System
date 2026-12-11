@@ -56,10 +56,11 @@
 # Frontend Test Report
 
 **Command:** `npm --prefix client test`
-**Result:** **4 passed / 4 total test files** | **14 passed / 14 total component tests**
+**Result:** **5 passed / 5 total test files** | **15 passed / 15 total component tests**
 
 ### Frontend Component Suites (Vitest + React Testing Library)
 - `src/pages/__tests__/AuthPages.test.tsx` (4 tests) — Login & Register Zod validation, demo quick-fill, 401 alert handling, password mismatch check, JWT session persistence, and dashboard redirect.
-- `src/pages/__tests__/EventsPage.test.tsx` (3 tests) — Upcoming events rendering, disabled `"Book"` button for sold-out and already-started events, search/filter API integration, and Book Tickets modal live price + confirmation.
+- `src/pages/__tests__/EventsPage.test.tsx` (3 tests) — Upcoming events rendering, disabled `"Book"` button for sold-out and already-started events, search/filter API integration, and Book Tickets modal + booking confirmation dialog.
 - `src/pages/__tests__/MyBookingsPage.test.tsx` (3 tests) — TanStack Table bookings display, `"Cancel"` button shown strictly on upcoming confirmed bookings, status filter tabs, and cancel confirmation dialog.
-- `src/pages/__tests__/AdminEventsPage.test.tsx` (4 tests) — Admin TanStack Table, Add Event modal, Edit Event modal pre-fill & save, Add Seats modal with live seat preview, and Delete Event confirmation dialog.
+- `src/pages/__tests__/AdminEventsPage.test.tsx` (4 tests) — Admin TanStack Table, Add Event + confirmation, Edit Event + confirmation, Add Seats + confirmation, and Delete Event + confirmation.
+- `src/components/layout/__tests__/Navbar.test.tsx` (1 test) — Sign Out confirmation dialog verifying session is preserved until confirmed.

@@ -157,6 +157,10 @@ describe('EventsPage (dashboard, search/filter, and booking modal)', () => {
 
     expect(screen.getByTestId('booking-total-price')).toHaveTextContent('$240.00');
 
+    fireEvent.click(screen.getByRole('button', { name: /review & book/i }));
+    expect(await screen.findByText(/confirm ticket booking\?/i)).toBeInTheDocument();
+    expect(bookingsService.book).not.toHaveBeenCalled();
+
     fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     await waitFor(() => {
