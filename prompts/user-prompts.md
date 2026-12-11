@@ -171,3 +171,7 @@ Seed Venulink.
 
 - Provide Booking Details to Admin like Matrics(Toatl bookings, Event wise Toal booking, Total Cancel Booking, Total Completd Events).
 - Also Provide Page of Event About Booking Details which contains booking details of each booking particularly
+
+## Prompt 38
+
+- Make event markedAsDelete when admin delete/cancel the event because. We have to maintain data of who booked it, for refund in future. show it as Canceled in UI.
