@@ -80,8 +80,9 @@ export function AdminEventsPage() {
     );
   }, [eventWiseBookings, searchTerm]);
 
-  const totalSeats = events.reduce((sum, item) => sum + item.seatsAvailable, 0);
-  const soldOutCount = events.filter((item) => item.seatsAvailable <= 0).length;
+  const activeUpcomingEvents = events.filter((item) => !item.isDeleted);
+  const totalSeats = activeUpcomingEvents.reduce((sum, item) => sum + item.seatsAvailable, 0);
+  const soldOutCount = activeUpcomingEvents.filter((item) => item.seatsAvailable <= 0).length;
 
   const eventColumns = useMemo(
     () =>
@@ -218,7 +219,7 @@ export function AdminEventsPage() {
               </p>
               <p className="text-[11px] text-muted-foreground">
                 {metrics
-                  ? `${metrics.upcomingEvents} upcoming · ${metrics.totalEvents} total`
+                  ? `${metrics.upcomingEvents} upcoming · ${metrics.cancelledEvents} cancelled`
                   : 'Past scheduled events'}
               </p>
             </div>

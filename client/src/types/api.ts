@@ -24,6 +24,8 @@ export interface EventItem {
   eventDate: string;
   ticketPrice: number;
   seatsAvailable: number;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,6 +52,8 @@ export interface EventWiseBookingMetric {
   eventDate: string;
   ticketPrice: number;
   seatsAvailable: number;
+  isDeleted: boolean;
+  deletedAt: string | null;
   isCompleted: boolean;
   totalBookings: number;
   confirmedBookings: number;
@@ -67,6 +71,7 @@ export interface AdminBookingMetrics {
   totalEvents: number;
   upcomingEvents: number;
   completedEvents: number;
+  cancelledEvents: number;
   eventWiseBookings: EventWiseBookingMetric[];
 }
 
@@ -89,6 +94,7 @@ export interface AdminBookingDetail {
 }
 
 export interface AdminEventBookingSummary {
+  isDeleted: boolean;
   isCompleted: boolean;
   totalBookings: number;
   confirmedBookings: number;

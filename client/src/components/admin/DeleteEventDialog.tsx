@@ -42,14 +42,16 @@ export function DeleteEventDialog({
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['bookings', 'me'] });
       void queryClient.invalidateQueries({ queryKey: ['admin'] });
-      toast.success(`Deleted "${event?.name ?? 'event'}".`);
+      toast.success(
+        `Cancelled "${event?.name ?? 'event'}". Existing bookings were preserved for refund tracking.`
+      );
       onOpenChange(false);
     },
     onError: (error) => {
       if (error instanceof ApiClientError) {
         setErrorMsg(error.message);
       } else {
-        setErrorMsg('Unable to delete event. Please try again.');
+        setErrorMsg('Unable to cancel event. Please try again.');
       }
     },
   });
@@ -63,16 +65,17 @@ export function DeleteEventDialog({
           <div className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-4 w-4" />
             <span className="text-[11px] font-semibold tracking-wider uppercase">
-              Permanent Action
+              Cancel Event
             </span>
           </div>
           <DialogTitle className="pt-1 font-display text-lg font-bold">
-            Delete this event?
+            Cancel this event?
           </DialogTitle>
           <DialogDescription>
-            This permanently deletes{' '}
-            <strong className="text-foreground">{event.name}</strong> ({event.eventCode}) and
-            removes any associated booking records.
+            This marks <strong className="text-foreground">{event.name}</strong> (
+            {event.eventCode}) as <strong className="text-foreground">Cancelled</strong> and
+            disables ticket booking. All existing customer bookings will be preserved for
+            future refund processing.
           </DialogDescription>
         </DialogHeader>
 
@@ -109,12 +112,12 @@ export function DeleteEventDialog({
             {deleteMutation.isPending ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Deleting...
+                Cancelling...
               </>
             ) : (
               <>
                 <Trash2 className="h-3.5 w-3.5" />
-                Confirm Delete
+                Confirm Cancel Event
               </>
             )}
           </Button>

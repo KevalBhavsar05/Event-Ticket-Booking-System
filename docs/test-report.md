@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Command:** `npm --prefix server run test:coverage`
-**Result:** **21 passed / 21 total test suites** | **152 passed / 152 total tests**
+**Result:** **21 passed / 21 total test suites** | **157 passed / 157 total tests**
 
 ## Coverage Summary
 
@@ -28,7 +28,7 @@
 | `src/middlewares/errorHandler.ts` | 54.54 | 37.50 | 100.00 | 54.54 |
 | `src/config/*` | 80.00 | 71.42 | 75.00 | 81.57 |
 
-## Test Suites Executed (21 Suites / 152 Tests)
+## Test Suites Executed (21 Suites / 157 Tests)
 
 ### Unit Tests (7 Suites)
 - `tests/unit/codeGenerator.test.ts` — `generateEventCode` & `generateBookingCode` format, unambiguous charset, and uniqueness
@@ -49,7 +49,7 @@
 - `tests/integration/events.create-list.test.ts` — `POST /api/events` & `GET /api/events`
 - `tests/integration/events.search.test.ts` — `GET /api/events/search`
 - `tests/integration/events.update.test.ts` — `PUT /api/events/:id`
-- `tests/integration/events.delete.test.ts` — `DELETE /api/events/:id`
+- `tests/integration/events.delete.test.ts` — `DELETE /api/events/:id` (soft-delete cancellation preserving bookings for refund tracking, blocking new bookings)
 - `tests/integration/events.add-seats.test.ts` — `POST /api/events/:id/add-seats`
 - `tests/integration/bookings.book.test.ts` — `POST /api/events/:id/book` (including concurrent overbooking prevention)
 - `tests/integration/bookings.me.test.ts` — `GET /api/bookings/me`
@@ -60,7 +60,7 @@
 # Frontend Test Report
 
 **Command:** `npm --prefix client test`
-**Result:** **7 passed / 7 total test files** | **22 passed / 22 total component tests**
+**Result:** **7 passed / 7 total test files** | **23 passed / 23 total component tests**
 
 ### Frontend Component Suites (Vitest + React Testing Library)
 - `src/pages/__tests__/AuthPages.test.tsx` (4 tests) — Login & Register Zod validation, demo quick-fill, 401 alert handling, password mismatch check, JWT session persistence, and dashboard redirect.
@@ -68,5 +68,5 @@
 - `src/pages/__tests__/EventsPage.test.tsx` (3 tests) — Upcoming events rendering, disabled `"Book"` button for sold-out and already-started events, search/filter API integration, and Book Tickets modal + booking confirmation dialog.
 - `src/pages/__tests__/MyBookingsPage.test.tsx` (3 tests) — TanStack Table bookings display (including unique `bookingCode` column), `"Cancel"` button shown strictly on upcoming confirmed bookings, status filter tabs, and cancel confirmation dialog.
 - `src/pages/__tests__/AdminEventsPage.test.tsx` (6 tests) — Admin TanStack Table, booking & completed-event metrics KPIs, Event-Wise Bookings tab, Add Event (auto-generated unique `eventCode` + optional `venueLink`) + confirmation, Edit Event + confirmation, Add Seats + confirmation, Delete Event + confirmation, and disabled past dates + future-date validation.
-- `src/pages/__tests__/AdminEventBookingsPage.test.tsx` (2 tests) — Dedicated Event Booking Details page showing event metadata, per-event booking KPIs, individual customer bookings table, status filter tabs, and live search.
+- `src/pages/__tests__/AdminEventBookingsPage.test.tsx` (3 tests) — Dedicated Event Booking Details page showing event metadata, per-event booking KPIs, cancelled event refund preservation banner, individual customer bookings table, status filter tabs, and live search.
 - `src/components/layout/__tests__/Navbar.test.tsx` (1 test) — Sign Out confirmation dialog verifying session is preserved until confirmed.

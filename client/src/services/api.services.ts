@@ -71,7 +71,7 @@ export const eventsService = {
   },
 
   remove(id: string) {
-    return apiRequest<{ message: string }>(`/events/${id}`, {
+    return apiRequest<{ message: string; event?: EventItem }>(`/events/${id}`, {
       method: 'DELETE',
     });
   },

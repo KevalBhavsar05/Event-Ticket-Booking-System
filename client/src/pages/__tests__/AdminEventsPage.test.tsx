@@ -59,6 +59,7 @@ const MOCK_METRICS: AdminBookingMetrics = {
   totalEvents: 3,
   upcomingEvents: 2,
   completedEvents: 1,
+  cancelledEvents: 0,
   eventWiseBookings: [
     {
       eventId: 'evt-1',
@@ -70,6 +71,8 @@ const MOCK_METRICS: AdminBookingMetrics = {
       eventDate: futureIso,
       ticketPrice: 89.5,
       seatsAvailable: 120,
+      isDeleted: false,
+      deletedAt: null,
       isCompleted: false,
       totalBookings: 5,
       confirmedBookings: 4,
@@ -87,6 +90,8 @@ const MOCK_METRICS: AdminBookingMetrics = {
       eventDate: '2026-10-01T10:00:00.000Z',
       ticketPrice: 375,
       seatsAvailable: 0,
+      isDeleted: false,
+      deletedAt: null,
       isCompleted: true,
       totalBookings: 2,
       confirmedBookings: 1,
@@ -251,9 +256,9 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     });
     fireEvent.click(deleteBtn);
 
-    expect(await screen.findByText(/delete this event\?/i)).toBeInTheDocument();
+    expect(await screen.findByText(/cancel this event\?/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /confirm delete/i }));
+    fireEvent.click(screen.getByRole('button', { name: /confirm cancel event/i }));
 
     await waitFor(() => {
       expect(eventsService.remove).toHaveBeenCalledWith('evt-1');

@@ -65,6 +65,21 @@ const MOCK_EVENTS: EventItem[] = [
     createdAt: pastDate,
     updatedAt: pastDate,
   },
+  {
+    id: 'evt-cancelled',
+    eventCode: 'CANC-004',
+    name: 'Cancelled Jazz Gala',
+    venue: 'Blue Hall',
+    venueLink: null,
+    category: 'concert',
+    eventDate: futureDate,
+    ticketPrice: 150,
+    seatsAvailable: 40,
+    isDeleted: true,
+    deletedAt: futureDate,
+    createdAt: futureDate,
+    updatedAt: futureDate,
+  },
 ];
 
 function renderEventsPage() {
@@ -109,6 +124,9 @@ describe('EventsPage (dashboard, search/filter, and booking modal)', () => {
 
     const startedButton = screen.getByRole('button', { name: /event started/i });
     expect(startedButton).toBeDisabled();
+
+    const cancelledButton = screen.getByRole('button', { name: /event cancelled/i });
+    expect(cancelledButton).toBeDisabled();
   });
 
   it('triggers eventsService.search when filtering by category and search input', async () => {

@@ -18,8 +18,11 @@ interface EventCardProps {
 
 export function isEventBookable(event: EventItem, now = new Date()): {
   canBook: boolean;
-  reason: 'sold_out' | 'started' | null;
+  reason: 'cancelled' | 'sold_out' | 'started' | null;
 } {
+  if (event.isDeleted) {
+    return { canBook: false, reason: 'cancelled' };
+  }
   if (new Date(event.eventDate) <= now) {
     return { canBook: false, reason: 'started' };
   }
@@ -35,12 +38,15 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
 
   return (
     <Card className="flex h-full flex-col justify-between border border-border transition-all hover:ring-foreground/25">
-      <div className="space-y-4">
+      <div className={`space-y-4 ${event.isDeleted ? 'opacity-80' : ''}`}>
         <CardHeader className="border-b border-border/70 pb-3">
           <div className="flex items-center justify-between gap-2">
-            <Badge variant="default" className="capitalize">
-              {event.category}
-            </Badge>
+            <div className="flex items-center gap-1.5">
+              <Badge variant="default" className="capitalize">
+                {event.category}
+              </Badge>
+              {event.isDeleted && <Badge variant="destructive">Cancelled</Badge>}
+            </div>
             <span className="font-mono text-[11px] font-medium text-muted-foreground">
               {event.eventCode}
             </span>
@@ -89,7 +95,9 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
                 Availability
               </p>
               <div className="mt-0.5 flex items-center justify-end gap-1.5">
-                {reason === 'sold_out' ? (
+                {reason === 'cancelled' ? (
+                  <Badge variant="destructive">Cancelled</Badge>
+                ) : reason === 'sold_out' ? (
                   <Badge variant="destructive">Sold Out</Badge>
                 ) : reason === 'started' ? (
                   <Badge variant="secondary">Event Started</Badge>
@@ -117,11 +125,13 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
           onClick={() => onBookClick(event)}
         >
           <Ticket className="h-3.5 w-3.5" />
-          {reason === 'sold_out'
-            ? 'Sold Out'
-            : reason === 'started'
-              ? 'Event Started'
-              : 'Book Tickets'}
+          {reason === 'cancelled'
+            ? 'Event Cancelled'
+            : reason === 'sold_out'
+              ? 'Sold Out'
+              : reason === 'started'
+                ? 'Event Started'
+                : 'Book Tickets'}
         </Button>
       </CardFooter>
     </Card>

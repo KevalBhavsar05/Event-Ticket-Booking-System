@@ -27,6 +27,7 @@ const MOCK_RESPONSE: AdminEventBookingsResponse = {
     updatedAt: '2026-12-10T10:00:00.000Z',
   },
   summary: {
+    isDeleted: false,
     isCompleted: false,
     totalBookings: 2,
     confirmedBookings: 1,
@@ -124,5 +125,20 @@ describe('AdminEventBookingsPage (Event Booking Details)', () => {
     });
     expect(screen.getByText('Alice Buyer')).toBeInTheDocument();
     expect(screen.queryByText('Bob Buyer')).not.toBeInTheDocument();
+  });
+
+  it('displays Cancelled badge and refund preservation banner when event is marked deleted', async () => {
+    vi.mocked(bookingsService.listByEvent).mockResolvedValueOnce({
+      ...MOCK_RESPONSE,
+      event: { ...MOCK_RESPONSE.event, isDeleted: true, deletedAt: '2026-12-11T15:00:00.000Z' },
+      summary: { ...MOCK_RESPONSE.summary, isDeleted: true },
+    });
+
+    renderPage();
+
+    expect(
+      await screen.findByText(/this event has been marked as cancelled/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText('Alice Buyer')).toBeInTheDocument();
   });
 });

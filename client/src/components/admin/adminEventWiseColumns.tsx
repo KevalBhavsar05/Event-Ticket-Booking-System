@@ -49,18 +49,24 @@ export function createEventWiseBookingColumns(): ColumnDef<EventWiseBookingMetri
     },
     {
       id: 'status',
-      accessorFn: (row) => (row.isCompleted ? 'Completed' : 'Upcoming'),
+      accessorFn: (row) =>
+        row.isDeleted ? 'Cancelled' : row.isCompleted ? 'Completed' : 'Upcoming',
       header: 'Event Status',
-      cell: ({ row }) => (
-        <div className="space-y-0.5">
-          <Badge variant={row.original.isCompleted ? 'secondary' : 'default'}>
-            {row.original.isCompleted ? 'Completed' : 'Upcoming'}
-          </Badge>
-          <p className="text-[11px] text-muted-foreground">
-            {formatEventDate(row.original.eventDate)}
-          </p>
-        </div>
-      ),
+      cell: ({ row }) => {
+        const { isDeleted, isCompleted, eventDate } = row.original;
+        return (
+          <div className="space-y-0.5">
+            <Badge
+              variant={isDeleted ? 'destructive' : isCompleted ? 'secondary' : 'default'}
+            >
+              {isDeleted ? 'Cancelled' : isCompleted ? 'Completed' : 'Upcoming'}
+            </Badge>
+            <p className="text-[11px] text-muted-foreground">
+              {formatEventDate(eventDate)}
+            </p>
+          </div>
+        );
+      },
     },
     {
       accessorKey: 'totalBookings',

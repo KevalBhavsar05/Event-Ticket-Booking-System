@@ -135,8 +135,20 @@ export function AdminEventBookingsPage() {
               <Badge variant="outline" className="border-background/25 capitalize text-background">
                 {event.category}
               </Badge>
-              <Badge variant={summary.isCompleted ? 'secondary' : 'default'}>
-                {summary.isCompleted ? 'Completed' : 'Upcoming'}
+              <Badge
+                variant={
+                  summary.isDeleted
+                    ? 'destructive'
+                    : summary.isCompleted
+                      ? 'secondary'
+                      : 'default'
+                }
+              >
+                {summary.isDeleted
+                  ? 'Cancelled'
+                  : summary.isCompleted
+                    ? 'Completed'
+                    : 'Upcoming'}
               </Badge>
             </div>
           </div>
@@ -185,6 +197,23 @@ export function AdminEventBookingsPage() {
           </div>
         </div>
       </section>
+
+      {/* Cancelled Event Refund Notice */}
+      {summary.isDeleted && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 border border-destructive/40 bg-destructive/10 p-3.5 text-xs text-destructive"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-semibold">This event has been marked as Cancelled.</p>
+            <p className="mt-0.5 text-destructive/90">
+              New bookings are disabled. All customer reservations below have been preserved
+              for future refund processing.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Per-Event Booking Summary Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

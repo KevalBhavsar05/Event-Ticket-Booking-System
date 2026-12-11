@@ -6,7 +6,11 @@ import { formatCurrency, formatEventDate } from '@/lib/format';
 import { BookingItem } from '@/types/api';
 
 export function canCancelBooking(booking: BookingItem, now = new Date()): boolean {
-  return booking.status === 'CONFIRMED' && new Date(booking.event.eventDate) > now;
+  return (
+    !booking.event.isDeleted &&
+    booking.status === 'CONFIRMED' &&
+    new Date(booking.event.eventDate) > now
+  );
 }
 
 export function createBookingColumns(
@@ -30,11 +34,16 @@ export function createBookingColumns(
         const { event } = row.original;
         return (
           <div className="min-w-[200px] space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold text-foreground">{event.name}</span>
               <span className="font-mono text-[10px] text-muted-foreground">
                 {event.eventCode}
               </span>
+              {event.isDeleted && (
+                <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">
+                  Event Cancelled
+                </Badge>
+              )}
             </div>
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
               <Badge variant="outline" className="h-4 px-1.5 text-[10px] capitalize">
@@ -104,7 +113,18 @@ export function createBookingColumns(
       accessorKey: 'status',
       header: 'Status',
       cell: ({ row }) => {
-        const isConfirmed = row.original.status === 'CONFIRMED';
+        const booking = row.original;
+        if (booking.event.isDeleted) {
+          return (
+            <div className="space-y-0.5">
+              <Badge variant="destructive">Event Cancelled</Badge>
+              {booking.status === 'CONFIRMED' && (
+                <p className="text-[10px] text-muted-foreground">Refund eligible</p>
+              )}
+            </div>
+          );
+        }
+        const isConfirmed = booking.status === 'CONFIRMED';
         return (
           <Badge variant={isConfirmed ? 'default' : 'destructive'}>
             {isConfirmed ? 'Confirmed' : 'Cancelled'}
@@ -134,7 +154,13 @@ export function createBookingColumns(
 
         return (
           <span className="text-[11px] text-muted-foreground">
-            {booking.status === 'CANCELLED' ? 'Cancelled' : 'Event started'}
+            {booking.event.isDeleted
+              ? booking.status === 'CONFIRMED'
+                ? 'Refund pending'
+                : 'Event cancelled'
+              : booking.status === 'CANCELLED'
+                ? 'Cancelled'
+                : 'Event started'}
           </span>
         );
       },

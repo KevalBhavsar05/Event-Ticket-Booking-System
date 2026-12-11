@@ -30,7 +30,14 @@ export function createAdminEventColumns(
       header: 'Event & Venue',
       cell: ({ row }) => (
         <div className="min-w-[190px]">
-          <p className="font-semibold text-foreground">{row.original.name}</p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="font-semibold text-foreground">{row.original.name}</p>
+            {row.original.isDeleted && (
+              <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">
+                Cancelled
+              </Badge>
+            )}
+          </div>
           {row.original.venueLink ? (
             <a
               href={row.original.venueLink}
@@ -76,10 +83,16 @@ export function createAdminEventColumns(
         </span>
       ),
     },
+    // {
+    //   accessorKey: 
+    // },
     {
       accessorKey: 'seatsAvailable',
       header: 'Seats',
       cell: ({ row }) => {
+        if (row.original.isDeleted) {
+          return <Badge variant="destructive">Cancelled</Badge>;
+        }
         const seats = row.original.seatsAvailable;
         return seats <= 0 ? (
           <Badge variant="destructive">Sold Out (0)</Badge>
@@ -94,6 +107,7 @@ export function createAdminEventColumns(
       header: 'Actions',
       cell: ({ row }) => {
         const event = row.original;
+        const isCancelled = Boolean(event.isDeleted);
         return (
           <div className="flex flex-wrap items-center gap-1.5">
             <Button asChild variant="outline" size="xs">
@@ -109,6 +123,7 @@ export function createAdminEventColumns(
               type="button"
               variant="outline"
               size="xs"
+              disabled={isCancelled}
               aria-label={`Add seats to ${event.name}`}
               onClick={() => handlers.onAddSeats(event)}
             >
@@ -119,6 +134,7 @@ export function createAdminEventColumns(
               type="button"
               variant="secondary"
               size="xs"
+              disabled={isCancelled}
               aria-label={`Edit ${event.name}`}
               onClick={() => handlers.onEdit(event)}
             >
@@ -129,11 +145,12 @@ export function createAdminEventColumns(
               type="button"
               variant="destructive"
               size="xs"
+              disabled={isCancelled}
               aria-label={`Delete ${event.name}`}
               onClick={() => handlers.onDelete(event)}
             >
               <Trash2 className="h-3 w-3" />
-              Delete
+              {isCancelled ? 'Cancelled' : 'Cancel'}
             </Button>
           </div>
         );
