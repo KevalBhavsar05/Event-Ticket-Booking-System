@@ -214,3 +214,7 @@ And apply black layer on it.
 ## Prompt 44
 
 commit modified file also
+
+## Prompt 45
+
+I want to know What I should include in cicd apart from deployement script as i am going to deploy on render and vercel.
