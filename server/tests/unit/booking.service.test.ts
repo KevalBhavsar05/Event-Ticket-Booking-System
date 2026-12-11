@@ -24,6 +24,8 @@ describe('BookingService (unit)', () => {
     eventDate: new Date('2027-03-15T19:00:00.000Z'),
     ticketPrice: 49.99,
     seatsAvailable: 10,
+    isDeleted: false,
+    deletedAt: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -63,7 +65,7 @@ describe('BookingService (unit)', () => {
       search: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
-      delete: jest.fn(),
+      softDelete: jest.fn(),
       incrementSeats: jest.fn(),
     };
 
@@ -141,6 +143,20 @@ describe('BookingService (unit)', () => {
 
     await expect(
       bookingService.bookTickets('user-uuid-1', pastEvent.id, 2, now)
+    ).rejects.toThrow(BadRequestError);
+
+    expect(bookingRepository.bookTicketsAtomically).not.toHaveBeenCalled();
+  });
+
+  it('rejects booking for a cancelled (soft-deleted) event', async () => {
+    eventRepository.findById.mockResolvedValue({
+      ...futureEvent,
+      isDeleted: true,
+      deletedAt: now,
+    });
+
+    await expect(
+      bookingService.bookTickets('user-uuid-1', futureEvent.id, 2, now)
     ).rejects.toThrow(BadRequestError);
 
     expect(bookingRepository.bookTicketsAtomically).not.toHaveBeenCalled();
@@ -230,6 +246,23 @@ describe('BookingService (unit)', () => {
       expect(bookingRepository.cancelBookingAtomically).not.toHaveBeenCalled();
     });
 
+    it('throws BadRequestError when the event has been cancelled by organizer', async () => {
+      bookingRepository.findById.mockResolvedValue({
+        ...createdBooking,
+        event: {
+          ...futureEvent,
+          isDeleted: true,
+          deletedAt: now,
+        },
+      });
+
+      await expect(
+        bookingService.cancelBooking('user-uuid-1', createdBooking.id, now)
+      ).rejects.toThrow(BadRequestError);
+
+      expect(bookingRepository.cancelBookingAtomically).not.toHaveBeenCalled();
+    });
+
     it('throws BadRequestError when the event has already started or passed', async () => {
       bookingRepository.findById.mockResolvedValue({
         ...createdBooking,
@@ -268,6 +301,18 @@ describe('BookingService (unit)', () => {
         seatsAvailable: 80,
       };
 
+      const cancelledEvent: EventRecord = {
+        ...futureEvent,
+        id: 'event-uuid-cancelled',
+        eventCode: 'CANC-2027',
+        name: 'Cancelled Show',
+        eventDate: new Date('2027-08-01T10:00:00.000Z'),
+        ticketPrice: 75,
+        seatsAvailable: 20,
+        isDeleted: true,
+        deletedAt: now,
+      };
+
       const metricRows: BookingMetricRecord[] = [
         {
           id: 'b-1',
@@ -292,7 +337,12 @@ describe('BookingService (unit)', () => {
         },
       ];
 
-      eventRepository.findAll.mockResolvedValue([futureEvent, completedEvent, emptyEvent]);
+      eventRepository.findAll.mockResolvedValue([
+        futureEvent,
+        completedEvent,
+        emptyEvent,
+        cancelledEvent,
+      ]);
       bookingRepository.findAllForMetrics.mockResolvedValue(metricRows);
 
       const metrics = await bookingService.getAdminBookingMetrics(now);
@@ -302,11 +352,22 @@ describe('BookingService (unit)', () => {
       expect(metrics.cancelledBookings).toBe(1);
       expect(metrics.totalTicketsBooked).toBe(7);
       expect(metrics.totalRevenue).toBe(549.97);
-      expect(metrics.totalEvents).toBe(3);
+      expect(metrics.totalEvents).toBe(4);
       expect(metrics.upcomingEvents).toBe(2);
       expect(metrics.completedEvents).toBe(1);
+      expect(metrics.cancelledEvents).toBe(1);
 
-      expect(metrics.eventWiseBookings).toHaveLength(3);
+      expect(metrics.eventWiseBookings).toHaveLength(4);
+      const cancelledSummary = metrics.eventWiseBookings.find(
+        (item) => item.eventId === cancelledEvent.id
+      );
+      expect(cancelledSummary).toEqual(
+        expect.objectContaining({
+          eventCode: 'CANC-2027',
+          isDeleted: true,
+          isCompleted: false,
+        })
+      );
       const futureSummary = metrics.eventWiseBookings.find(
         (item) => item.eventId === futureEvent.id
       );

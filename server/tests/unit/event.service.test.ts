@@ -17,6 +17,8 @@ describe('EventService (unit)', () => {
     eventDate: futureDate,
     ticketPrice: 99.5,
     seatsAvailable: 250,
+    isDeleted: false,
+    deletedAt: null,
     createdAt: new Date('2026-12-11T07:00:00.000Z'),
     updatedAt: new Date('2026-12-11T07:00:00.000Z'),
   };
@@ -30,7 +32,7 @@ describe('EventService (unit)', () => {
       search: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
-      delete: jest.fn(),
+      softDelete: jest.fn(),
       incrementSeats: jest.fn(),
     };
 
@@ -73,6 +75,8 @@ describe('EventService (unit)', () => {
         eventDate: futureDate,
         ticketPrice: 99.5,
         seatsAvailable: 250,
+        isDeleted: false,
+        deletedAt: null,
         createdAt: createdRecord.createdAt,
         updatedAt: createdRecord.updatedAt,
       });
@@ -332,17 +336,52 @@ describe('EventService (unit)', () => {
 
       expect(eventRepository.update).not.toHaveBeenCalled();
     });
+    it('throws BadRequestError when updating a cancelled (soft-deleted) event', async () => {
+      eventRepository.findById.mockResolvedValue({
+        ...createdRecord,
+        isDeleted: true,
+        deletedAt: new Date('2026-12-11T08:00:00.000Z'),
+      });
+
+      await expect(
+        eventService.updateEvent(createdRecord.id, { name: 'Cannot Edit' })
+      ).rejects.toThrow(BadRequestError);
+
+      expect(eventRepository.update).not.toHaveBeenCalled();
+    });
   });
 
   describe('deleteEvent', () => {
-    it('deletes an existing event by ID', async () => {
+    it('marks an existing event as deleted (soft delete) and returns the cancelled event', async () => {
+      const referenceNow = new Date('2026-12-11T09:00:00.000Z');
+      const cancelledRecord: EventRecord = {
+        ...createdRecord,
+        isDeleted: true,
+        deletedAt: referenceNow,
+      };
       eventRepository.findById.mockResolvedValue(createdRecord);
-      eventRepository.delete.mockResolvedValue(undefined);
+      eventRepository.softDelete.mockResolvedValue(cancelledRecord);
 
-      await eventService.deleteEvent(createdRecord.id);
+      const result = await eventService.deleteEvent(createdRecord.id, referenceNow);
 
       expect(eventRepository.findById).toHaveBeenCalledWith(createdRecord.id);
-      expect(eventRepository.delete).toHaveBeenCalledWith(createdRecord.id);
+      expect(eventRepository.softDelete).toHaveBeenCalledWith(createdRecord.id, referenceNow);
+      expect(result.isDeleted).toBe(true);
+      expect(result.deletedAt).toEqual(referenceNow);
+    });
+
+    it('throws BadRequestError when event is already cancelled', async () => {
+      eventRepository.findById.mockResolvedValue({
+        ...createdRecord,
+        isDeleted: true,
+        deletedAt: new Date('2026-12-11T08:00:00.000Z'),
+      });
+
+      await expect(eventService.deleteEvent(createdRecord.id)).rejects.toThrow(
+        BadRequestError
+      );
+
+      expect(eventRepository.softDelete).not.toHaveBeenCalled();
     });
 
     it('throws NotFoundError when event does not exist', async () => {
@@ -352,7 +391,7 @@ describe('EventService (unit)', () => {
         NotFoundError
       );
 
-      expect(eventRepository.delete).not.toHaveBeenCalled();
+      expect(eventRepository.softDelete).not.toHaveBeenCalled();
     });
   });
 
@@ -380,6 +419,20 @@ describe('EventService (unit)', () => {
         BadRequestError
       );
       await expect(eventService.addSeats(createdRecord.id, 4.5)).rejects.toThrow(
+        BadRequestError
+      );
+
+      expect(eventRepository.incrementSeats).not.toHaveBeenCalled();
+    });
+
+    it('throws BadRequestError when adding seats to a cancelled event', async () => {
+      eventRepository.findById.mockResolvedValue({
+        ...createdRecord,
+        isDeleted: true,
+        deletedAt: new Date('2026-12-11T08:00:00.000Z'),
+      });
+
+      await expect(eventService.addSeats(createdRecord.id, 10)).rejects.toThrow(
         BadRequestError
       );
 
