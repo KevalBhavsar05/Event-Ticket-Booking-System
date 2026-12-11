@@ -226,6 +226,7 @@ describe('EventService (unit)', () => {
           endDate,
           minPrice: 50,
           maxPrice: 150,
+          sortBy: 'price_asc',
         },
         referenceNow
       );
@@ -239,6 +240,7 @@ describe('EventService (unit)', () => {
           endDate,
           minPrice: 50,
           maxPrice: 150,
+          sortBy: 'price_asc',
         },
         referenceNow
       );

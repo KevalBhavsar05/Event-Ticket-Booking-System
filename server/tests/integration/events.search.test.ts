@@ -191,6 +191,73 @@ describe('GET /api/events/search (integration)', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
 
+  it('sorts search results by date, price, name, and recently added', async () => {
+    const byDateDesc = await request(app)
+      .get('/api/events/search')
+      .query({ sortBy: 'date_desc' })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(byDateDesc.status).toBe(200);
+    expect(filterSeeded(byDateDesc.body.events).map((e) => e.eventCode)).toEqual([
+      `${codePrefix}SPORT`,
+      `${codePrefix}CONF`,
+      `${codePrefix}JAZZ`,
+      `${codePrefix}ROCK`,
+    ]);
+
+    const byPriceAsc = await request(app)
+      .get('/api/events/search')
+      .query({ sortBy: 'price_asc' })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(byPriceAsc.status).toBe(200);
+    expect(filterSeeded(byPriceAsc.body.events).map((e) => e.eventCode)).toEqual([
+      `${codePrefix}JAZZ`,
+      `${codePrefix}SPORT`,
+      `${codePrefix}ROCK`,
+      `${codePrefix}CONF`,
+    ]);
+
+    const byPriceDesc = await request(app)
+      .get('/api/events/search')
+      .query({ sortBy: 'price_desc' })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(byPriceDesc.status).toBe(200);
+    expect(filterSeeded(byPriceDesc.body.events).map((e) => e.eventCode)).toEqual([
+      `${codePrefix}CONF`,
+      `${codePrefix}ROCK`,
+      `${codePrefix}SPORT`,
+      `${codePrefix}JAZZ`,
+    ]);
+
+    const byNameAsc = await request(app)
+      .get('/api/events/search')
+      .query({ sortBy: 'name_asc' })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(byNameAsc.status).toBe(200);
+    expect(filterSeeded(byNameAsc.body.events).map((e) => e.eventCode)).toEqual([
+      `${codePrefix}JAZZ`,
+      `${codePrefix}SPORT`,
+      `${codePrefix}CONF`,
+      `${codePrefix}ROCK`,
+    ]);
+
+    const byRecentlyAdded = await request(app)
+      .get('/api/events/search')
+      .query({ sortBy: 'recently_added' })
+      .set('Authorization', `Bearer ${userToken}`);
+    expect(byRecentlyAdded.status).toBe(200);
+    expect(filterSeeded(byRecentlyAdded.body.events)).toHaveLength(4);
+  });
+
+  it('returns 400 when sortBy is invalid', async () => {
+    const response = await request(app)
+      .get('/api/events/search')
+      .query({ sortBy: 'invalid_sort' })
+      .set('Authorization', `Bearer ${userToken}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
   it('returns 401 when Authorization header is missing', async () => {
     const response = await request(app).get('/api/events/search').query({ name: 'rock' });
 

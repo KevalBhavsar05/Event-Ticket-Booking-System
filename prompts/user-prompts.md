@@ -189,3 +189,15 @@ to me
 Message blocked
 Your message to user@eventbooking.com has been blocked. See technical details below for more information.
 [LEARN MORE](https://aka.ms/EXOSmtpErrors)
+
+## Prompt 41
+
+- Provide Filters:
+   - Date	Today, Tomorrow, This Weekend, Custom Range
+   - Sort events by
+     Date: Earliest First
+     Date: Latest First
+     Price: Low to High
+     Price: High to Low
+     Name: A to Z
+     Recently Added(Default)
