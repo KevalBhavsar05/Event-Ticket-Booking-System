@@ -17,7 +17,9 @@ export type EventDto = EventRecord;
 export class EventService {
   constructor(private readonly eventRepository: IEventRepository) {}
 
-  async createEvent(input: CreateEventInput): Promise<EventDto> {
+  async createEvent(input: CreateEventInput, now: Date = new Date()): Promise<EventDto> {
+    this.ensureFutureEventDate(input.eventDate, now);
+
     const normalizedCode = this.normalizeEventCode(input.eventCode);
     await this.ensureUniqueEventCode(normalizedCode);
 
@@ -53,8 +55,16 @@ export class EventService {
     return this.eventRepository.search(normalizedFilters, now);
   }
 
-  async updateEvent(id: string, input: UpdateEventInput): Promise<EventDto> {
+  async updateEvent(
+    id: string,
+    input: UpdateEventInput,
+    now: Date = new Date()
+  ): Promise<EventDto> {
     await this.getExistingEventOrThrow(id);
+
+    if (input.eventDate !== undefined) {
+      this.ensureFutureEventDate(input.eventDate, now);
+    }
 
     let normalizedCode: string | undefined;
     if (input.eventCode !== undefined) {
@@ -78,6 +88,12 @@ export class EventService {
 
     await this.getExistingEventOrThrow(id);
     return this.eventRepository.incrementSeats(id, seats);
+  }
+
+  private ensureFutureEventDate(eventDate: Date, now: Date): void {
+    if (eventDate.getTime() <= now.getTime()) {
+      throw new BadRequestError('Event date and time must be in the future');
+    }
   }
 
   private async getExistingEventOrThrow(id: string): Promise<EventRecord> {
