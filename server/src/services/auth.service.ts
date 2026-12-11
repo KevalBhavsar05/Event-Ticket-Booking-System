@@ -52,14 +52,18 @@ export class AuthService {
       role: 'USER',
     });
 
+    return this.buildAuthResult(createdUser);
+  }
+
+  private buildAuthResult(user: UserRecord): AuthResult {
     const token = this.tokenService.sign({
-      userId: createdUser.id,
-      email: createdUser.email,
-      role: createdUser.role,
+      userId: user.id,
+      email: user.email,
+      role: user.role,
     });
 
     return {
-      user: this.toPublicUser(createdUser),
+      user: this.toPublicUser(user),
       token,
     };
   }

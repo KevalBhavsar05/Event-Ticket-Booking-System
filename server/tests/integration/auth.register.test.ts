@@ -1,10 +1,14 @@
 import request from 'supertest';
 import { createApp } from '../../src/app';
-import { disconnectDatabase, prisma } from '../../src/config/prisma';
+import { connectDatabase, disconnectDatabase, prisma } from '../../src/config/prisma';
 
 describe('POST /api/auth/register (integration)', () => {
   const app = createApp();
   const testEmailDomain = '@register-test.local';
+
+  beforeAll(async () => {
+    await connectDatabase();
+  });
 
   beforeEach(async () => {
     await prisma.user.deleteMany({

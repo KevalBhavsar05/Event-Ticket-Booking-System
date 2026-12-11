@@ -7,14 +7,23 @@ import { BcryptPasswordService } from '../services/password.service';
 import { JwtTokenService } from '../services/token.service';
 import { registerSchema } from '../validators/auth.validator';
 
-const userRepository = new PrismaUserRepository();
-const passwordService = new BcryptPasswordService();
-const tokenService = new JwtTokenService();
-const authService = new AuthService(userRepository, passwordService, tokenService);
-const authController = new AuthController(authService);
+/**
+ * Factory for the auth router allowing dependency injection in tests.
+ */
+export function createAuthRouter(controller?: AuthController): Router {
+  const authController =
+    controller ??
+    new AuthController(
+      new AuthService(
+        new PrismaUserRepository(),
+        new BcryptPasswordService(),
+        new JwtTokenService()
+      )
+    );
 
-const authRouter = Router();
+  const router = Router();
+  router.post('/register', validateRequest({ body: registerSchema }), authController.register);
+  return router;
+}
 
-authRouter.post('/register', validateRequest({ body: registerSchema }), authController.register);
-
-export { authRouter };
+export const authRouter = createAuthRouter();
