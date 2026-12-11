@@ -166,3 +166,8 @@ Allow Admin To Add Location(Venue) Link.
 ## Prompt 36
 
 Seed Venulink.
+
+## Prompt 37
+
+- Provide Booking Details to Admin like Matrics(Toatl bookings, Event wise Toal booking, Total Cancel Booking, Total Completd Events).
+- Also Provide Page of Event About Booking Details which contains booking details of each booking particularly

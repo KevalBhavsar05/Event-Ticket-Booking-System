@@ -25,6 +25,7 @@ describe('EventService (unit)', () => {
     eventRepository = {
       findByEventCode: jest.fn(),
       findById: jest.fn(),
+      findAll: jest.fn(),
       findUpcoming: jest.fn(),
       search: jest.fn(),
       create: jest.fn(),

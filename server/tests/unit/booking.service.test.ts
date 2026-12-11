@@ -1,6 +1,8 @@
 import { BadRequestError, ForbiddenError, NotFoundError } from '../../src/errors/AppError';
 import {
+  BookingMetricRecord,
   BookingWithEventRecord,
+  BookingWithUserRecord,
   IBookingRepository,
 } from '../../src/repositories/booking.repository';
 import { EventRecord, IEventRepository } from '../../src/repositories/event.repository';
@@ -49,11 +51,14 @@ describe('BookingService (unit)', () => {
       findByBookingCode: jest.fn(),
       findByUserId: jest.fn(),
       findById: jest.fn(),
+      findAllForMetrics: jest.fn(),
+      findByEventId: jest.fn(),
       cancelBookingAtomically: jest.fn(),
     };
     eventRepository = {
       findByEventCode: jest.fn(),
       findById: jest.fn(),
+      findAll: jest.fn(),
       findUpcoming: jest.fn(),
       search: jest.fn(),
       create: jest.fn(),
@@ -239,6 +244,178 @@ describe('BookingService (unit)', () => {
       ).rejects.toThrow(BadRequestError);
 
       expect(bookingRepository.cancelBookingAtomically).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getAdminBookingMetrics', () => {
+    it('computes global booking metrics, completed events count, and event-wise booking totals', async () => {
+      const completedEvent: EventRecord = {
+        ...futureEvent,
+        id: 'event-uuid-past',
+        eventCode: 'PAST-2026',
+        name: 'Completed Summit',
+        eventDate: new Date('2026-11-01T10:00:00.000Z'),
+        ticketPrice: 100,
+        seatsAvailable: 0,
+      };
+      const emptyEvent: EventRecord = {
+        ...futureEvent,
+        id: 'event-uuid-empty',
+        eventCode: 'EMPTY-2027',
+        name: 'No Bookings Yet',
+        eventDate: new Date('2027-05-01T10:00:00.000Z'),
+        ticketPrice: 50,
+        seatsAvailable: 80,
+      };
+
+      const metricRows: BookingMetricRecord[] = [
+        {
+          id: 'b-1',
+          eventId: futureEvent.id,
+          tickets: 3,
+          totalPrice: 149.97,
+          status: 'CONFIRMED',
+        },
+        {
+          id: 'b-2',
+          eventId: futureEvent.id,
+          tickets: 2,
+          totalPrice: 99.98,
+          status: 'CANCELLED',
+        },
+        {
+          id: 'b-3',
+          eventId: completedEvent.id,
+          tickets: 4,
+          totalPrice: 400,
+          status: 'CONFIRMED',
+        },
+      ];
+
+      eventRepository.findAll.mockResolvedValue([futureEvent, completedEvent, emptyEvent]);
+      bookingRepository.findAllForMetrics.mockResolvedValue(metricRows);
+
+      const metrics = await bookingService.getAdminBookingMetrics(now);
+
+      expect(metrics.totalBookings).toBe(3);
+      expect(metrics.confirmedBookings).toBe(2);
+      expect(metrics.cancelledBookings).toBe(1);
+      expect(metrics.totalTicketsBooked).toBe(7);
+      expect(metrics.totalRevenue).toBe(549.97);
+      expect(metrics.totalEvents).toBe(3);
+      expect(metrics.upcomingEvents).toBe(2);
+      expect(metrics.completedEvents).toBe(1);
+
+      expect(metrics.eventWiseBookings).toHaveLength(3);
+      const futureSummary = metrics.eventWiseBookings.find(
+        (item) => item.eventId === futureEvent.id
+      );
+      expect(futureSummary).toEqual(
+        expect.objectContaining({
+          eventCode: futureEvent.eventCode,
+          isCompleted: false,
+          totalBookings: 2,
+          confirmedBookings: 1,
+          cancelledBookings: 1,
+          ticketsBooked: 3,
+          revenue: 149.97,
+        })
+      );
+
+      const pastSummary = metrics.eventWiseBookings.find(
+        (item) => item.eventId === completedEvent.id
+      );
+      expect(pastSummary).toEqual(
+        expect.objectContaining({
+          isCompleted: true,
+          totalBookings: 1,
+          confirmedBookings: 1,
+          cancelledBookings: 0,
+          ticketsBooked: 4,
+          revenue: 400,
+        })
+      );
+
+      const emptySummary = metrics.eventWiseBookings.find(
+        (item) => item.eventId === emptyEvent.id
+      );
+      expect(emptySummary).toEqual(
+        expect.objectContaining({
+          isCompleted: false,
+          totalBookings: 0,
+          confirmedBookings: 0,
+          cancelledBookings: 0,
+          ticketsBooked: 0,
+          revenue: 0,
+        })
+      );
+    });
+  });
+
+  describe('getEventBookingsForAdmin', () => {
+    it('returns event details, per-event booking summary, and individual bookings with user details', async () => {
+      const eventBookings: BookingWithUserRecord[] = [
+        {
+          id: 'bk-1',
+          bookingCode: 'BKG-AAA11111',
+          userId: 'user-1',
+          eventId: futureEvent.id,
+          tickets: 2,
+          totalPrice: 99.98,
+          bookedAt: now,
+          status: 'CONFIRMED',
+          createdAt: now,
+          updatedAt: now,
+          user: {
+            id: 'user-1',
+            name: 'Alice Buyer',
+            email: 'alice@example.com',
+          },
+        },
+        {
+          id: 'bk-2',
+          bookingCode: 'BKG-BBB22222',
+          userId: 'user-2',
+          eventId: futureEvent.id,
+          tickets: 1,
+          totalPrice: 49.99,
+          bookedAt: now,
+          status: 'CANCELLED',
+          createdAt: now,
+          updatedAt: now,
+          user: {
+            id: 'user-2',
+            name: 'Bob Buyer',
+            email: 'bob@example.com',
+          },
+        },
+      ];
+
+      eventRepository.findById.mockResolvedValue(futureEvent);
+      bookingRepository.findByEventId.mockResolvedValue(eventBookings);
+
+      const result = await bookingService.getEventBookingsForAdmin(futureEvent.id, now);
+
+      expect(result.event.id).toBe(futureEvent.id);
+      expect(result.summary).toEqual({
+        isCompleted: false,
+        totalBookings: 2,
+        confirmedBookings: 1,
+        cancelledBookings: 1,
+        ticketsBooked: 2,
+        revenue: 99.98,
+      });
+      expect(result.bookings).toEqual(eventBookings);
+    });
+
+    it('throws NotFoundError when event does not exist', async () => {
+      eventRepository.findById.mockResolvedValue(null);
+
+      await expect(
+        bookingService.getEventBookingsForAdmin('missing-event-id', now)
+      ).rejects.toThrow(NotFoundError);
+
+      expect(bookingRepository.findByEventId).not.toHaveBeenCalled();
     });
   });
 });
