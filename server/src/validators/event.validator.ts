@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EVENT_SORT_VALUES } from '../repositories/event.repository';
 
 function emptyToUndefined(value: unknown): unknown {
   if (value === undefined || value === null) return undefined;
@@ -159,6 +160,7 @@ export const searchEventsQuerySchema = z
     endDate: optionalDateQuery(true),
     minPrice: optionalNonNegativeNumber,
     maxPrice: optionalNonNegativeNumber,
+    sortBy: z.preprocess(emptyToUndefined, z.enum(EVENT_SORT_VALUES).optional()),
   })
   .superRefine((data, ctx) => {
     if (data.startDate && data.endDate && data.startDate > data.endDate) {

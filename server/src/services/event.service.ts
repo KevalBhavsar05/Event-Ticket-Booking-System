@@ -59,6 +59,7 @@ export class EventService {
       ...(filters.endDate ? { endDate: filters.endDate } : {}),
       ...(filters.minPrice !== undefined ? { minPrice: filters.minPrice } : {}),
       ...(filters.maxPrice !== undefined ? { maxPrice: filters.maxPrice } : {}),
+      ...(filters.sortBy ? { sortBy: filters.sortBy } : {}),
     };
 
     return this.eventRepository.search(normalizedFilters, now);

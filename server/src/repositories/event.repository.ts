@@ -30,6 +30,17 @@ export interface CreateEventData {
 
 export type UpdateEventData = Partial<CreateEventData>;
 
+export const EVENT_SORT_VALUES = [
+  'recently_added',
+  'date_asc',
+  'date_desc',
+  'price_asc',
+  'price_desc',
+  'name_asc',
+] as const;
+
+export type EventSortBy = (typeof EVENT_SORT_VALUES)[number];
+
 export interface EventSearchFilters {
   name?: string;
   venue?: string;
@@ -38,6 +49,7 @@ export interface EventSearchFilters {
   endDate?: Date;
   minPrice?: number;
   maxPrice?: number;
+  sortBy?: EventSortBy;
 }
 
 /**
@@ -110,6 +122,26 @@ function buildSearchWhereClause(
   return where;
 }
 
+function buildSearchOrderBy(
+  sortBy?: EventSortBy
+): Prisma.EventOrderByWithRelationInput {
+  switch (sortBy) {
+    case 'recently_added':
+      return { createdAt: 'desc' };
+    case 'date_desc':
+      return { eventDate: 'desc' };
+    case 'price_asc':
+      return { ticketPrice: 'asc' };
+    case 'price_desc':
+      return { ticketPrice: 'desc' };
+    case 'name_asc':
+      return { name: 'asc' };
+    case 'date_asc':
+    default:
+      return { eventDate: 'asc' };
+  }
+}
+
 export class PrismaEventRepository implements IEventRepository {
   constructor(private readonly db: PrismaClient = defaultPrisma) {}
 
@@ -149,7 +181,7 @@ export class PrismaEventRepository implements IEventRepository {
   async search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]> {
     const records = await this.db.event.findMany({
       where: buildSearchWhereClause(filters, now),
-      orderBy: { eventDate: 'asc' },
+      orderBy: buildSearchOrderBy(filters.sortBy),
     });
 
     return records.map(mapPrismaEvent);
