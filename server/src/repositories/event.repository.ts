@@ -1,4 +1,4 @@
-import { Event as PrismaEvent, PrismaClient } from '@prisma/client';
+import { Event as PrismaEvent, Prisma, PrismaClient } from '@prisma/client';
 import { prisma as defaultPrisma } from '../config/prisma';
 
 export interface EventRecord {
@@ -24,6 +24,16 @@ export interface CreateEventData {
   seatsAvailable: number;
 }
 
+export interface EventSearchFilters {
+  name?: string;
+  venue?: string;
+  category?: string;
+  startDate?: Date;
+  endDate?: Date;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
 /**
  * Abstraction for event persistence (Dependency Inversion Principle).
  */
@@ -31,6 +41,7 @@ export interface IEventRepository {
   findByEventCode(eventCode: string): Promise<EventRecord | null>;
   findById(id: string): Promise<EventRecord | null>;
   findUpcoming(now: Date): Promise<EventRecord[]>;
+  search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
   create(data: CreateEventData): Promise<EventRecord>;
 }
 
@@ -73,6 +84,47 @@ export class PrismaEventRepository implements IEventRepository {
         eventDate: 'asc',
       },
     });
+    return records.map(mapPrismaEvent);
+  }
+
+  async search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]> {
+    const where: Prisma.EventWhereInput = {};
+
+    if (filters.name) {
+      where.name = { contains: filters.name, mode: 'insensitive' };
+    }
+
+    if (filters.venue) {
+      where.venue = { contains: filters.venue, mode: 'insensitive' };
+    }
+
+    if (filters.category) {
+      where.category = { equals: filters.category, mode: 'insensitive' };
+    }
+
+    const eventDateFilter: Prisma.DateTimeFilter = {};
+    if (filters.startDate) {
+      eventDateFilter.gte = filters.startDate;
+    } else {
+      eventDateFilter.gt = now;
+    }
+    if (filters.endDate) {
+      eventDateFilter.lte = filters.endDate;
+    }
+    where.eventDate = eventDateFilter;
+
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      where.ticketPrice = {
+        ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
+        ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
+      };
+    }
+
+    const records = await this.db.event.findMany({
+      where,
+      orderBy: { eventDate: 'asc' },
+    });
+
     return records.map(mapPrismaEvent);
   }
 

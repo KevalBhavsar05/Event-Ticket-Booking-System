@@ -1,6 +1,9 @@
 import { NextFunction, Request, Response } from 'express';
 import { EventService } from '../services/event.service';
-import { CreateEventRequestBody } from '../validators/event.validator';
+import {
+  CreateEventRequestBody,
+  SearchEventsQuery,
+} from '../validators/event.validator';
 
 /**
  * HTTP controller for event endpoints.
@@ -28,6 +31,20 @@ export class EventController {
   ): Promise<void> => {
     try {
       const events = await this.eventService.getUpcomingEvents();
+      res.status(200).json({ events });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  search = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const filters = req.query as unknown as SearchEventsQuery;
+      const events = await this.eventService.searchEvents(filters);
       res.status(200).json({ events });
     } catch (error) {
       next(error);

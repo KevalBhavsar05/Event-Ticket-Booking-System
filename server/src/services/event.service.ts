@@ -2,6 +2,7 @@ import { ConflictError } from '../errors/AppError';
 import {
   CreateEventData,
   EventRecord,
+  EventSearchFilters,
   IEventRepository,
 } from '../repositories/event.repository';
 
@@ -31,6 +32,23 @@ export class EventService {
 
   async getUpcomingEvents(now: Date = new Date()): Promise<EventDto[]> {
     return this.eventRepository.findUpcoming(now);
+  }
+
+  async searchEvents(
+    filters: EventSearchFilters,
+    now: Date = new Date()
+  ): Promise<EventDto[]> {
+    const normalizedFilters: EventSearchFilters = {
+      ...(filters.name?.trim() ? { name: filters.name.trim() } : {}),
+      ...(filters.venue?.trim() ? { venue: filters.venue.trim() } : {}),
+      ...(filters.category?.trim() ? { category: filters.category.trim() } : {}),
+      ...(filters.startDate ? { startDate: filters.startDate } : {}),
+      ...(filters.endDate ? { endDate: filters.endDate } : {}),
+      ...(filters.minPrice !== undefined ? { minPrice: filters.minPrice } : {}),
+      ...(filters.maxPrice !== undefined ? { maxPrice: filters.maxPrice } : {}),
+    };
+
+    return this.eventRepository.search(normalizedFilters, now);
   }
 
   private normalizeEventCode(eventCode: string): string {

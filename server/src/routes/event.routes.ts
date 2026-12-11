@@ -4,7 +4,10 @@ import { authenticate, requireAdmin } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validateRequest';
 import { PrismaEventRepository } from '../repositories/event.repository';
 import { EventService } from '../services/event.service';
-import { createEventSchema } from '../validators/event.validator';
+import {
+  createEventSchema,
+  searchEventsQuerySchema,
+} from '../validators/event.validator';
 
 /**
  * Factory for the events router allowing dependency injection in tests.
@@ -23,6 +26,12 @@ export function createEventRouter(controller?: EventController): Router {
     eventController.create
   );
   router.get('/', authenticate, eventController.listUpcoming);
+  router.get(
+    '/search',
+    authenticate,
+    validateRequest({ query: searchEventsQuerySchema }),
+    eventController.search
+  );
 
   return router;
 }

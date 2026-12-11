@@ -56,3 +56,64 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventRequestBody = z.infer<typeof createEventSchema>;
+
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const optionalTrimmedString = z.preprocess((value) => {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? undefined : trimmed;
+}, z.string().optional());
+
+const optionalNonNegativeNumber = z.preprocess((value) => {
+  if (value === '' || value === undefined || value === null) return undefined;
+  return Number(value);
+}, z.number({ invalid_type_error: 'Price filter must be a valid number' }).finite().min(0, 'Price filter cannot be negative').optional());
+
+function optionalDateQuery(endOfDay = false) {
+  return z.preprocess((value) => {
+    if (value === '' || value === undefined || value === null) return undefined;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed.length === 0) return undefined;
+      if (endOfDay && DATE_ONLY_REGEX.test(trimmed)) {
+        return new Date(`${trimmed}T23:59:59.999Z`);
+      }
+      return new Date(trimmed);
+    }
+    return value;
+  }, z.date({ invalid_type_error: 'Invalid date filter' }).refine((date) => !Number.isNaN(date.getTime()), 'Invalid date filter').optional());
+}
+
+export const searchEventsQuerySchema = z
+  .object({
+    name: optionalTrimmedString,
+    venue: optionalTrimmedString,
+    category: optionalTrimmedString,
+    startDate: optionalDateQuery(false),
+    endDate: optionalDateQuery(true),
+    minPrice: optionalNonNegativeNumber,
+    maxPrice: optionalNonNegativeNumber,
+  })
+  .superRefine((data, ctx) => {
+    if (data.startDate && data.endDate && data.startDate > data.endDate) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['startDate'],
+        message: 'startDate cannot be after endDate',
+      });
+    }
+    if (
+      data.minPrice !== undefined &&
+      data.maxPrice !== undefined &&
+      data.minPrice > data.maxPrice
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['minPrice'],
+        message: 'minPrice cannot be greater than maxPrice',
+      });
+    }
+  });
+
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
