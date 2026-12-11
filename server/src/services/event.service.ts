@@ -59,34 +59,31 @@ export class EventService {
       throw new NotFoundError('Event not found');
     }
 
-    const updateData: UpdateEventData = {};
-
+    let normalizedCode: string | undefined;
     if (input.eventCode !== undefined) {
-      const normalizedCode = this.normalizeEventCode(input.eventCode);
+      normalizedCode = this.normalizeEventCode(input.eventCode);
       await this.ensureUniqueEventCode(normalizedCode, id);
-      updateData.eventCode = normalizedCode;
     }
 
-    if (input.name !== undefined) {
-      updateData.name = input.name.trim();
-    }
-    if (input.venue !== undefined) {
-      updateData.venue = input.venue.trim();
-    }
-    if (input.category !== undefined) {
-      updateData.category = input.category.trim();
-    }
-    if (input.eventDate !== undefined) {
-      updateData.eventDate = input.eventDate;
-    }
-    if (input.ticketPrice !== undefined) {
-      updateData.ticketPrice = input.ticketPrice;
-    }
-    if (input.seatsAvailable !== undefined) {
-      updateData.seatsAvailable = input.seatsAvailable;
-    }
-
+    const updateData = this.buildUpdatePayload(input, normalizedCode);
     return this.eventRepository.update(id, updateData);
+  }
+
+  private buildUpdatePayload(
+    input: UpdateEventInput,
+    normalizedCode?: string
+  ): UpdateEventData {
+    return {
+      ...(normalizedCode !== undefined ? { eventCode: normalizedCode } : {}),
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.venue !== undefined ? { venue: input.venue.trim() } : {}),
+      ...(input.category !== undefined ? { category: input.category.trim() } : {}),
+      ...(input.eventDate !== undefined ? { eventDate: input.eventDate } : {}),
+      ...(input.ticketPrice !== undefined ? { ticketPrice: input.ticketPrice } : {}),
+      ...(input.seatsAvailable !== undefined
+        ? { seatsAvailable: input.seatsAvailable }
+        : {}),
+    };
   }
 
   private normalizeEventCode(eventCode: string): string {
