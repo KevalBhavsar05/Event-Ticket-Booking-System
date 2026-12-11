@@ -41,6 +41,13 @@ export function createEventRouter(controller?: EventController): Router {
     validateRequest({ params: eventIdParamSchema, body: updateEventSchema }),
     eventController.update
   );
+  router.delete(
+    '/:id',
+    authenticate,
+    requireAdmin,
+    validateRequest({ params: eventIdParamSchema }),
+    eventController.remove
+  );
 
   return router;
 }

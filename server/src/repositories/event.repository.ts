@@ -46,6 +46,7 @@ export interface IEventRepository {
   search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
   create(data: CreateEventData): Promise<EventRecord>;
   update(id: string, data: UpdateEventData): Promise<EventRecord>;
+  delete(id: string): Promise<void>;
 }
 
 function mapPrismaEvent(record: PrismaEvent): EventRecord {
@@ -147,5 +148,9 @@ export class PrismaEventRepository implements IEventRepository {
       data,
     });
     return mapPrismaEvent(record);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.event.delete({ where: { id } });
   }
 }

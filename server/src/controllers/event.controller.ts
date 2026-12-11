@@ -65,4 +65,17 @@ export class EventController {
       next(error);
     }
   };
+
+  remove = async (
+    req: Request<EventIdParams>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      await this.eventService.deleteEvent(req.params.id);
+      res.status(200).json({ message: 'Event deleted successfully' });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
