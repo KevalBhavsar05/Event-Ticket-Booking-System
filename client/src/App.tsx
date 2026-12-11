@@ -7,6 +7,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { queryClient } from '@/lib/queryClient';
 import { AdminEventsPage } from '@/pages/AdminEventsPage';
 import { EventsPage } from '@/pages/EventsPage';
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { MyBookingsPage } from '@/pages/MyBookingsPage';
 import { RegisterPage } from '@/pages/RegisterPage';
@@ -22,6 +23,11 @@ export function App() {
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route
+                  path="/reset-password"
+                  element={<ForgotPasswordPage initialStep="reset" />}
+                />
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/" element={<EventsPage />} />

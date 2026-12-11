@@ -58,10 +58,11 @@
 # Frontend Test Report
 
 **Command:** `npm --prefix client test`
-**Result:** **5 passed / 5 total test files** | **16 passed / 16 total component tests**
+**Result:** **6 passed / 6 total test files** | **19 passed / 19 total component tests**
 
 ### Frontend Component Suites (Vitest + React Testing Library)
 - `src/pages/__tests__/AuthPages.test.tsx` (4 tests) — Login & Register Zod validation, demo quick-fill, 401 alert handling, password mismatch check, JWT session persistence, and dashboard redirect.
+- `src/pages/__tests__/ForgotPasswordPage.test.tsx` (3 tests) — Login link to Forgot Password, 2-step OTP request & reset validation, password reset confirmation dialog, invalid/expired OTP alert, and redirect to `/login`.
 - `src/pages/__tests__/EventsPage.test.tsx` (3 tests) — Upcoming events rendering, disabled `"Book"` button for sold-out and already-started events, search/filter API integration, and Book Tickets modal + booking confirmation dialog.
 - `src/pages/__tests__/MyBookingsPage.test.tsx` (3 tests) — TanStack Table bookings display, `"Cancel"` button shown strictly on upcoming confirmed bookings, status filter tabs, and cancel confirmation dialog.
 - `src/pages/__tests__/AdminEventsPage.test.tsx` (5 tests) — Admin TanStack Table, Add Event + confirmation, Edit Event + confirmation, Add Seats + confirmation, Delete Event + confirmation, and disabled past dates + future-date validation.

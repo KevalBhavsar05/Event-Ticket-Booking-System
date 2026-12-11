@@ -35,6 +35,39 @@ export const registerFormSchema = z
 export type LoginFormValues = z.infer<typeof loginFormSchema>;
 export type RegisterFormValues = z.infer<typeof registerFormSchema>;
 
+export const forgotPasswordFormSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Email is required')
+    .email('Please enter a valid email address'),
+});
+
+export const resetPasswordFormSchema = z
+  .object({
+    email: z
+      .string()
+      .trim()
+      .min(1, 'Email is required')
+      .email('Please enter a valid email address'),
+    otp: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, 'OTP must be a 6-digit numeric code'),
+    newPassword: z
+      .string()
+      .min(6, 'Password must be at least 6 characters')
+      .max(100, 'Password must be at most 100 characters'),
+    confirmPassword: z.string().min(1, 'Please confirm your new password'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ['confirmPassword'],
+    message: 'Passwords do not match',
+  });
+
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordFormSchema>;
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordFormSchema>;
+
 export function extractFieldErrors<T extends Record<string, unknown>>(
   error: z.ZodError<T>
 ): Partial<Record<keyof T, string>> {

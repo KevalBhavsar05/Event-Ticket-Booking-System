@@ -130,3 +130,7 @@ create two configurations one is for testing and one is for actual sending.
 
 add reset passwrd functionality backend with email.
 add otp and otpexpiry field in user schema.
+
+## Prompt 28
+
+Build Frontend Forgot Password & Reset Password UI

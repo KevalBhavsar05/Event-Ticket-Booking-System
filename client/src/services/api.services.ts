@@ -27,6 +27,20 @@ export const authService = {
   me() {
     return apiRequest<{ user: User }>('/auth/me');
   },
+
+  forgotPassword(payload: { email: string }) {
+    return apiRequest<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
+  resetPassword(payload: { email: string; otp: string; newPassword: string }) {
+    return apiRequest<{ message: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: payload,
+    });
+  },
 };
 
 export const eventsService = {
