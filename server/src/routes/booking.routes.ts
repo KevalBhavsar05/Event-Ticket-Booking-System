@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { BookingController } from '../controllers/booking.controller';
-import { authenticate } from '../middlewares/auth.middleware';
+import { authenticate, requireAdmin } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validateRequest';
 import { PrismaBookingRepository } from '../repositories/booking.repository';
 import { PrismaEventRepository } from '../repositories/event.repository';
@@ -19,6 +19,7 @@ export function createBookingRouter(controller?: BookingController): Router {
 
   const router = Router();
   router.get('/me', authenticate, bookingController.listMyBookings);
+  router.get('/metrics', authenticate, requireAdmin, bookingController.getAdminMetrics);
   router.post(
     '/:id/cancel',
     authenticate,

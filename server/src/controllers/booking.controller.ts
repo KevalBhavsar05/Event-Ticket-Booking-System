@@ -59,6 +59,32 @@ export class BookingController {
     }
   };
 
+  getAdminMetrics = async (
+    _req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const metrics = await this.bookingService.getAdminBookingMetrics();
+      res.status(200).json({ metrics });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  listEventBookings = async (
+    req: Request<EventIdParams>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const result = await this.bookingService.getEventBookingsForAdmin(req.params.id);
+      res.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   private getAuthenticatedUserId(req: Request<any, any, any, any>): string {
     if (!req.user) {
       throw new UnauthorizedError('Authentication required');

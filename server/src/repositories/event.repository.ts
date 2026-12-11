@@ -44,6 +44,7 @@ export interface EventSearchFilters {
 export interface IEventRepository {
   findByEventCode(eventCode: string): Promise<EventRecord | null>;
   findById(id: string): Promise<EventRecord | null>;
+  findAll(): Promise<EventRecord[]>;
   findUpcoming(now: Date): Promise<EventRecord[]>;
   search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
   create(data: CreateEventData): Promise<EventRecord>;
@@ -116,6 +117,15 @@ export class PrismaEventRepository implements IEventRepository {
   async findById(id: string): Promise<EventRecord | null> {
     const record = await this.db.event.findUnique({ where: { id } });
     return record ? mapPrismaEvent(record) : null;
+  }
+
+  async findAll(): Promise<EventRecord[]> {
+    const records = await this.db.event.findMany({
+      orderBy: {
+        eventDate: 'desc',
+      },
+    });
+    return records.map(mapPrismaEvent);
   }
 
   async findUpcoming(now: Date): Promise<EventRecord[]> {

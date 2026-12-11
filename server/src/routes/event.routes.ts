@@ -72,6 +72,13 @@ export function createEventRouter(
     validateRequest({ params: eventIdParamSchema, body: bookTicketsSchema }),
     resolvedBookingController.book
   );
+  router.get(
+    '/:id/bookings',
+    authenticate,
+    requireAdmin,
+    validateRequest({ params: eventIdParamSchema }),
+    resolvedBookingController.listEventBookings
+  );
 
   return router;
 }

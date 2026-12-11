@@ -1,12 +1,59 @@
 import { AppError, BadRequestError, ForbiddenError, NotFoundError } from '../errors/AppError';
 import {
+  BookingMetricRecord,
   BookingWithEventRecord,
+  BookingWithUserRecord,
   IBookingRepository,
 } from '../repositories/booking.repository';
-import { IEventRepository } from '../repositories/event.repository';
+import { EventRecord, IEventRepository } from '../repositories/event.repository';
 import { generateBookingCode } from '../utils/codeGenerator';
 
 export type BookingDto = BookingWithEventRecord;
+
+export interface EventWiseBookingMetricDto {
+  eventId: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  venueLink: string | null;
+  category: string;
+  eventDate: Date;
+  ticketPrice: number;
+  seatsAvailable: number;
+  isCompleted: boolean;
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  ticketsBooked: number;
+  revenue: number;
+}
+
+export interface AdminBookingMetricsDto {
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  totalTicketsBooked: number;
+  totalRevenue: number;
+  totalEvents: number;
+  upcomingEvents: number;
+  completedEvents: number;
+  eventWiseBookings: EventWiseBookingMetricDto[];
+}
+
+export interface AdminEventBookingSummaryDto {
+  isCompleted: boolean;
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  ticketsBooked: number;
+  revenue: number;
+}
+
+export interface AdminEventBookingsDto {
+  event: EventRecord;
+  summary: AdminEventBookingSummaryDto;
+  bookings: BookingWithUserRecord[];
+}
 
 const MAX_CODE_GENERATION_ATTEMPTS = 10;
 
@@ -94,6 +141,126 @@ export class BookingService {
       eventId: booking.eventId,
       tickets: booking.tickets,
     });
+  }
+
+  async getAdminBookingMetrics(now: Date = new Date()): Promise<AdminBookingMetricsDto> {
+    const [events, bookings] = await Promise.all([
+      this.eventRepository.findAll(),
+      this.bookingRepository.findAllForMetrics(),
+    ]);
+
+    const groupedByEvent = new Map<string, BookingMetricRecord[]>();
+    for (const booking of bookings) {
+      const bucket = groupedByEvent.get(booking.eventId);
+      if (bucket) {
+        bucket.push(booking);
+      } else {
+        groupedByEvent.set(booking.eventId, [booking]);
+      }
+    }
+
+    let totalBookings = 0;
+    let confirmedBookings = 0;
+    let cancelledBookings = 0;
+    let totalTicketsBooked = 0;
+    let totalRevenue = 0;
+    let completedEvents = 0;
+    let upcomingEvents = 0;
+
+    const eventWiseBookings: EventWiseBookingMetricDto[] = events.map((event) => {
+      const eventBookings = groupedByEvent.get(event.id) ?? [];
+      const summary = this.summarizeEventBookings(event, eventBookings, now);
+
+      if (summary.isCompleted) {
+        completedEvents += 1;
+      } else {
+        upcomingEvents += 1;
+      }
+
+      totalBookings += summary.totalBookings;
+      confirmedBookings += summary.confirmedBookings;
+      cancelledBookings += summary.cancelledBookings;
+      totalTicketsBooked += summary.ticketsBooked;
+      totalRevenue = this.roundMoney(totalRevenue + summary.revenue);
+
+      return {
+        eventId: event.id,
+        eventCode: event.eventCode,
+        name: event.name,
+        venue: event.venue,
+        venueLink: event.venueLink,
+        category: event.category,
+        eventDate: event.eventDate,
+        ticketPrice: event.ticketPrice,
+        seatsAvailable: event.seatsAvailable,
+        ...summary,
+      };
+    });
+
+    return {
+      totalBookings,
+      confirmedBookings,
+      cancelledBookings,
+      totalTicketsBooked,
+      totalRevenue,
+      totalEvents: events.length,
+      upcomingEvents,
+      completedEvents,
+      eventWiseBookings,
+    };
+  }
+
+  async getEventBookingsForAdmin(
+    eventId: string,
+    now: Date = new Date()
+  ): Promise<AdminEventBookingsDto> {
+    const event = await this.eventRepository.findById(eventId);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+
+    const bookings = await this.bookingRepository.findByEventId(eventId);
+    const summary = this.summarizeEventBookings(event, bookings, now);
+
+    return {
+      event,
+      summary,
+      bookings,
+    };
+  }
+
+  private summarizeEventBookings(
+    event: EventRecord,
+    bookings: Pick<BookingMetricRecord, 'status' | 'tickets' | 'totalPrice'>[],
+    now: Date
+  ): AdminEventBookingSummaryDto {
+    let confirmedBookings = 0;
+    let cancelledBookings = 0;
+    let ticketsBooked = 0;
+    let revenue = 0;
+
+    for (const booking of bookings) {
+      if (booking.status === 'CONFIRMED') {
+        confirmedBookings += 1;
+        ticketsBooked += booking.tickets;
+        revenue = this.roundMoney(revenue + booking.totalPrice);
+      } else {
+        cancelledBookings += 1;
+      }
+    }
+
+    return {
+      isCompleted: event.eventDate.getTime() <= now.getTime(),
+      totalBookings: bookings.length,
+      confirmedBookings,
+      cancelledBookings,
+      ticketsBooked,
+      revenue,
+    };
+  }
+
+  private roundMoney(amount: number): number {
+    return Math.round(amount * 100) / 100;
   }
 
   private async generateUniqueBookingCode(): Promise<string> {

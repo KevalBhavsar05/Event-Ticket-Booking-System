@@ -22,6 +22,34 @@ export interface BookingWithEventRecord {
   event: EventRecord;
 }
 
+export interface BookingUserSummary {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface BookingWithUserRecord {
+  id: string;
+  bookingCode: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: Date;
+  status: BookingStatus;
+  createdAt: Date;
+  updatedAt: Date;
+  user: BookingUserSummary;
+}
+
+export interface BookingMetricRecord {
+  id: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  status: BookingStatus;
+}
+
 export interface AtomicBookInput {
   bookingCode: string;
   userId: string;
@@ -46,6 +74,8 @@ export interface IBookingRepository {
   findByBookingCode(bookingCode: string): Promise<BookingWithEventRecord | null>;
   findByUserId(userId: string): Promise<BookingWithEventRecord[]>;
   findById(id: string): Promise<BookingWithEventRecord | null>;
+  findAllForMetrics(): Promise<BookingMetricRecord[]>;
+  findByEventId(eventId: string): Promise<BookingWithUserRecord[]>;
   cancelBookingAtomically(input: AtomicCancelInput): Promise<BookingWithEventRecord>;
 }
 
@@ -147,6 +177,60 @@ export class PrismaBookingRepository implements IBookingRepository {
     });
 
     return record ? mapPrismaBookingWithEvent(record) : null;
+  }
+
+  async findAllForMetrics(): Promise<BookingMetricRecord[]> {
+    const records = await this.db.booking.findMany({
+      select: {
+        id: true,
+        eventId: true,
+        tickets: true,
+        totalPrice: true,
+        status: true,
+      },
+    });
+
+    return records.map((record) => ({
+      id: record.id,
+      eventId: record.eventId,
+      tickets: record.tickets,
+      totalPrice: Number(record.totalPrice),
+      status: record.status,
+    }));
+  }
+
+  async findByEventId(eventId: string): Promise<BookingWithUserRecord[]> {
+    const records = await this.db.booking.findMany({
+      where: { eventId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
+      orderBy: { bookedAt: 'desc' },
+    });
+
+    return records.map((record) => ({
+      id: record.id,
+      bookingCode: record.bookingCode,
+      userId: record.userId,
+      eventId: record.eventId,
+      tickets: record.tickets,
+      totalPrice: Number(record.totalPrice),
+      bookedAt: record.bookedAt,
+      status: record.status,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+      user: {
+        id: record.user.id,
+        name: record.user.name,
+        email: record.user.email,
+      },
+    }));
   }
 
   async cancelBookingAtomically(
