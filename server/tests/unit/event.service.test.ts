@@ -1,4 +1,4 @@
-import { ConflictError, NotFoundError } from '../../src/errors/AppError';
+import { BadRequestError, ConflictError, NotFoundError } from '../../src/errors/AppError';
 import { EventRecord, IEventRepository } from '../../src/repositories/event.repository';
 import { EventService } from '../../src/services/event.service';
 
@@ -29,6 +29,7 @@ describe('EventService (unit)', () => {
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
+      incrementSeats: jest.fn(),
     };
 
     eventService = new EventService(eventRepository);
@@ -218,6 +219,47 @@ describe('EventService (unit)', () => {
       );
 
       expect(eventRepository.delete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('addSeats', () => {
+    it('atomically increments seats for an existing event', async () => {
+      const updatedRecord: EventRecord = {
+        ...createdRecord,
+        seatsAvailable: createdRecord.seatsAvailable + 50,
+      };
+      eventRepository.findById.mockResolvedValue(createdRecord);
+      eventRepository.incrementSeats.mockResolvedValue(updatedRecord);
+
+      const result = await eventService.addSeats(createdRecord.id, 50);
+
+      expect(eventRepository.findById).toHaveBeenCalledWith(createdRecord.id);
+      expect(eventRepository.incrementSeats).toHaveBeenCalledWith(createdRecord.id, 50);
+      expect(result.seatsAvailable).toBe(300);
+    });
+
+    it('throws BadRequestError when seats is less than 1 or not a whole number', async () => {
+      await expect(eventService.addSeats(createdRecord.id, 0)).rejects.toThrow(
+        BadRequestError
+      );
+      await expect(eventService.addSeats(createdRecord.id, -10)).rejects.toThrow(
+        BadRequestError
+      );
+      await expect(eventService.addSeats(createdRecord.id, 4.5)).rejects.toThrow(
+        BadRequestError
+      );
+
+      expect(eventRepository.incrementSeats).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundError when event does not exist', async () => {
+      eventRepository.findById.mockResolvedValue(null);
+
+      await expect(eventService.addSeats('missing-event-id', 25)).rejects.toThrow(
+        NotFoundError
+      );
+
+      expect(eventRepository.incrementSeats).not.toHaveBeenCalled();
     });
   });
 });

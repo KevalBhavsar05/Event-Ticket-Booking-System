@@ -67,3 +67,7 @@ BUild PUT /api/events/:id api end point
 ## Prompt 12
 
 Build DELETE /api/events/:id api end point
+
+## Prompt 13
+
+Build POST /api/events/:id/add-seats 
