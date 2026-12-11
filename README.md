@@ -61,11 +61,18 @@ cp .env.example .env
 
 Fill in `DATABASE_URL`, `TEST_DATABASE_URL`, and `JWT_SECRET` in `server/.env`.
 
-Generate the Prisma client and apply migrations:
+Generate the Prisma client, apply migrations, and optionally seed demo data:
 ```bash
 npx prisma generate
 npx prisma migrate dev
+npm run seed
 ```
+
+#### Demo Accounts (Created by `npm run seed`)
+| Role | Email | Password |
+| --- | --- | --- |
+| **Admin** | `admin@eventbooking.com` | `Admin@123` |
+| **User** | `user@eventbooking.com` | `User@123` |
 
 Run the development server:
 ```bash
