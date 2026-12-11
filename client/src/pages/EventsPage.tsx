@@ -59,16 +59,6 @@ export function EventsPage() {
     <div className="container space-y-6 py-8">
       {/* Editorial Hero Header */}
       <section className="relative overflow-hidden border border-border bg-foreground p-6 text-background sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
-
         <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="space-y-2.5">
             <div className="inline-flex items-center gap-1.5 border border-primary/40 bg-primary/15 px-2.5 py-1 text-[11px] font-medium tracking-wider text-primary uppercase">

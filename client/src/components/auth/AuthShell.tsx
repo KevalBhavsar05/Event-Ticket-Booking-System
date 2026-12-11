@@ -30,16 +30,6 @@ export function AuthShell({ children, eyebrow, headline, subcopy }: AuthShellPro
     <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-12">
       {/* Architectural Left Brand Panel */}
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-foreground p-12 text-background lg:col-span-5 lg:flex xl:col-span-5">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
-            backgroundSize: '40px 40px',
-          }}
-        />
-
         <div className="relative z-10 space-y-6">
           <div className="inline-flex items-center gap-2 border border-primary/40 bg-primary/15 px-3 py-1 text-xs font-medium tracking-wider text-primary uppercase">
             <Ticket className="h-3.5 w-3.5" />

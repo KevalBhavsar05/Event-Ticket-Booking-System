@@ -146,3 +146,7 @@ add light grid pattern as global background.
 ## Prompt 31
 
 I want Grid to be light up behind the card when i hover on card. 
+
+## Prompt 32
+
+remove grid from black cards
