@@ -42,3 +42,8 @@ Now I we create User Authentication (POST /api/auth/register first.
 
 Now build
 POST /api/auth/login endpoint 
+
+## Prompt 7
+
+Now build
+JWT & Admin auth middlewares (authenticate + requireRole('ADMIN')) end point

@@ -152,4 +152,30 @@ describe('AuthService (unit)', () => {
       expect(tokenService.sign).not.toHaveBeenCalled();
     });
   });
+
+  describe('getCurrentUser', () => {
+    it('returns public user profile without passwordHash when user exists', async () => {
+      userRepository.findById.mockResolvedValue(createdUser);
+
+      const user = await authService.getCurrentUser(createdUser.id);
+
+      expect(userRepository.findById).toHaveBeenCalledWith(createdUser.id);
+      expect(user).toEqual({
+        id: createdUser.id,
+        name: createdUser.name,
+        email: createdUser.email,
+        role: 'USER',
+        createdAt: createdUser.createdAt,
+      });
+      expect('passwordHash' in user).toBe(false);
+    });
+
+    it('throws UnauthorizedError when user does not exist', async () => {
+      userRepository.findById.mockResolvedValue(null);
+
+      await expect(authService.getCurrentUser('missing-id')).rejects.toThrow(
+        UnauthorizedError
+      );
+    });
+  });
 });
