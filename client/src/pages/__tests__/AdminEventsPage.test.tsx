@@ -1,0 +1,188 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { AdminEventsPage } from '@/pages/AdminEventsPage';
+import { eventsService } from '@/services/api.services';
+import { EventItem } from '@/types/api';
+
+vi.mock('@/services/api.services', () => ({
+  eventsService: {
+    listUpcoming: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    addSeats: vi.fn(),
+  },
+}));
+
+const futureIso = '2027-07-20T18:30:00.000Z';
+
+const MOCK_EVENTS: EventItem[] = [
+  {
+    id: 'evt-1',
+    eventCode: 'CONC-2027-01',
+    name: 'Neon Pulse World Tour',
+    venue: 'Madison Square Arena',
+    category: 'concert',
+    eventDate: futureIso,
+    ticketPrice: 89.5,
+    seatsAvailable: 120,
+    createdAt: futureIso,
+    updatedAt: futureIso,
+  },
+  {
+    id: 'evt-2',
+    eventCode: 'SPRT-2027-02',
+    name: 'City Basketball Showcase',
+    venue: 'National Stadium',
+    category: 'sports',
+    eventDate: futureIso,
+    ticketPrice: 65,
+    seatsAvailable: 0,
+    createdAt: futureIso,
+    updatedAt: futureIso,
+  },
+];
+
+function renderAdminPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <AdminEventsPage />
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', () => {
+  it('renders events table and creates a new event through Add Event modal', async () => {
+    vi.mocked(eventsService.listUpcoming).mockResolvedValue({ events: MOCK_EVENTS });
+    vi.mocked(eventsService.create).mockResolvedValueOnce({
+      event: {
+        ...MOCK_EVENTS[0],
+        id: 'evt-new',
+        eventCode: 'THTR-2027-99',
+        name: 'Hamlet Live',
+      },
+    });
+
+    renderAdminPage();
+    expect(await screen.findByText('Neon Pulse World Tour')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /add event/i }));
+    expect(await screen.findByText(/add new event/i)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/event code/i), {
+      target: { value: 'thtr-2027-99' },
+    });
+    fireEvent.change(screen.getByLabelText(/category/i), {
+      target: { value: 'theatre' },
+    });
+    fireEvent.change(screen.getByLabelText(/event name/i), {
+      target: { value: 'Hamlet Live' },
+    });
+    fireEvent.change(screen.getByLabelText(/venue/i), {
+      target: { value: 'Royal Theatre' },
+    });
+    fireEvent.change(screen.getByLabelText(/date & time/i), {
+      target: { value: '2027-08-15T19:00' },
+    });
+    fireEvent.change(screen.getByLabelText(/ticket price/i), {
+      target: { value: '55' },
+    });
+    fireEvent.change(screen.getByLabelText(/seats available/i), {
+      target: { value: '100' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /create event/i }));
+
+    await waitFor(() => {
+      expect(eventsService.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventCode: 'THTR-2027-99',
+          name: 'Hamlet Live',
+          venue: 'Royal Theatre',
+          category: 'theatre',
+          ticketPrice: 55,
+          seatsAvailable: 100,
+        })
+      );
+    });
+  });
+
+  it('pre-fills and submits Edit Event modal', async () => {
+    vi.mocked(eventsService.listUpcoming).mockResolvedValue({ events: MOCK_EVENTS });
+    vi.mocked(eventsService.update).mockResolvedValueOnce({
+      event: { ...MOCK_EVENTS[0], name: 'Neon Pulse Encore' },
+    });
+
+    renderAdminPage();
+    const editBtn = await screen.findByRole('button', {
+      name: /edit neon pulse world tour/i,
+    });
+    fireEvent.click(editBtn);
+
+    const nameInput = await screen.findByLabelText(/event name/i);
+    expect(nameInput).toHaveValue('Neon Pulse World Tour');
+
+    fireEvent.change(nameInput, { target: { value: 'Neon Pulse Encore' } });
+    fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(eventsService.update).toHaveBeenCalledWith(
+        'evt-1',
+        expect.objectContaining({ name: 'Neon Pulse Encore' })
+      );
+    });
+  });
+
+  it('opens Add Seats modal, previews updated total, and calls eventsService.addSeats', async () => {
+    vi.mocked(eventsService.listUpcoming).mockResolvedValue({ events: MOCK_EVENTS });
+    vi.mocked(eventsService.addSeats).mockResolvedValueOnce({
+      event: { ...MOCK_EVENTS[1], seatsAvailable: 50 },
+    });
+
+    renderAdminPage();
+    const addSeatsBtn = await screen.findByRole('button', {
+      name: /add seats to city basketball showcase/i,
+    });
+    fireEvent.click(addSeatsBtn);
+
+    expect(await screen.findByTestId('projected-seats-total')).toHaveTextContent('25');
+
+    fireEvent.click(screen.getByRole('button', { name: /\+50/i }));
+    expect(screen.getByTestId('projected-seats-total')).toHaveTextContent('50');
+
+    fireEvent.click(screen.getByRole('button', { name: /^add seats$/i }));
+
+    await waitFor(() => {
+      expect(eventsService.addSeats).toHaveBeenCalledWith('evt-2', 50);
+    });
+  });
+
+  it('opens Delete confirmation dialog and calls eventsService.remove', async () => {
+    vi.mocked(eventsService.listUpcoming).mockResolvedValue({ events: MOCK_EVENTS });
+    vi.mocked(eventsService.remove).mockResolvedValueOnce({
+      message: 'Event deleted successfully',
+    });
+
+    renderAdminPage();
+    const deleteBtn = await screen.findByRole('button', {
+      name: /delete neon pulse world tour/i,
+    });
+    fireEvent.click(deleteBtn);
+
+    expect(await screen.findByText(/delete this event\?/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /confirm delete/i }));
+
+    await waitFor(() => {
+      expect(eventsService.remove).toHaveBeenCalledWith('evt-1');
+    });
+  });
+});

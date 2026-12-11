@@ -108,3 +108,7 @@ Now we can proceed to build Events Dashboard & Booking UI: Upcoming events grid,
 ## Prompt 22
 
 Now Build My Bookings UI: TanStack Table listing user bookings with status badges and "Cancel" confirmation for cancellable bookings.
+
+## Prompt 23
+
+Now Build Admin Panel UI: TanStack Table + modals to Add, Edit, Delete events and Add Seats.

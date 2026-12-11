@@ -121,8 +121,9 @@ npm run build
 
 ## Test Report
 
-- **Backend Suite:** `17/17` test suites passed (`107/107` tests — unit, live PostgreSQL integration, and concurrency safety tests)
-- **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
+- **Backend Suite (`server/`):** `17/17` test suites passed (`107/107` tests — unit, live PostgreSQL integration, and concurrency safety tests)
+  - **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
+- **Frontend Suite (`client/`):** `4/4` Vitest + React Testing Library suites passed (`14/14` component tests covering Auth, Events Dashboard & Booking Modal, My Bookings Table & Cancel Flow, and Admin Event/Seats Management)
 - See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).
 
 ---
@@ -147,6 +148,7 @@ npm run build
 - **Authentication UI:** Used Antigravity to build `LoginPage` and `RegisterPage` styled to the `radix-lyra` olive/lime shadcn preset with Zod validation, password visibility toggle, demo quick-fill buttons, TanStack Query mutations, and Vitest + React Testing Library tests.
 - **Events Dashboard & Booking UI:** Used Antigravity to build `EventsPage`, `EventFiltersBar` (search by name, venue, category, date range, and price range), `EventCard` (auto-disabled for sold-out or already-started events), `BookTicketsDialog` (ticket quantity selector, live total price, TanStack Query invalidation), and Vitest component tests.
 - **My Bookings UI:** Used Antigravity to build `MyBookingsPage` using TanStack Table (`DataTable`) with sortable columns, status filter tabs, `Confirmed`/`Cancelled` badges, `CancelBookingDialog` confirmation (shown strictly on upcoming confirmed bookings), and Vitest component tests.
+- **Admin Panel UI:** Used Antigravity to build `AdminEventsPage` with TanStack Table, `EventFormDialog` (Create & Edit events with Zod validation), `AddSeatsDialog` (quick-add presets and projected seat preview), `DeleteEventDialog`, and Vitest component tests.
 - *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
 
 ### Reflection on Workflow Impact
