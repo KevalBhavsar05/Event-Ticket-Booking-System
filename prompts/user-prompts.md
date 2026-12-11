@@ -51,3 +51,7 @@ JWT & Admin auth middlewares (authenticate + requireRole('ADMIN')) end point
 ## Prompt 8
 
 commit current changes
+
+## Prompt 9
+
+Build API ENDPOINT: POST /api/events, GET /api/events
