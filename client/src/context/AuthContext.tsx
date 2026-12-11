@@ -22,10 +22,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    const initialToken = getStoredToken();
 
     async function hydrateUser() {
-      if (!token) {
-        setUser(null);
+      if (!initialToken) {
         setIsLoading(false);
         return;
       }
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, []);
 
   const setSession = useCallback((auth: AuthResponse) => {
     setStoredToken(auth.token);

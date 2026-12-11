@@ -1,5 +1,8 @@
 import tailwindcssAnimate from 'tailwindcss-animate';
 
+const oklchVar = (name) =>
+  `color-mix(in oklch, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ['class'],
@@ -19,38 +22,38 @@ export default {
         display: ['"Space Grotesk"', '"Inter Variable"', 'system-ui', 'sans-serif'],
       },
       colors: {
-        border: 'var(--border)',
-        input: 'var(--input)',
-        ring: 'var(--ring)',
-        background: 'var(--background)',
-        foreground: 'var(--foreground)',
+        border: oklchVar('--border'),
+        input: oklchVar('--input'),
+        ring: oklchVar('--ring'),
+        background: oklchVar('--background'),
+        foreground: oklchVar('--foreground'),
         primary: {
-          DEFAULT: 'var(--primary)',
-          foreground: 'var(--primary-foreground)',
+          DEFAULT: oklchVar('--primary'),
+          foreground: oklchVar('--primary-foreground'),
         },
         secondary: {
-          DEFAULT: 'var(--secondary)',
-          foreground: 'var(--secondary-foreground)',
+          DEFAULT: oklchVar('--secondary'),
+          foreground: oklchVar('--secondary-foreground'),
         },
         destructive: {
-          DEFAULT: 'var(--destructive)',
-          foreground: 'var(--destructive-foreground)',
+          DEFAULT: oklchVar('--destructive'),
+          foreground: oklchVar('--destructive-foreground'),
         },
         muted: {
-          DEFAULT: 'var(--muted)',
-          foreground: 'var(--muted-foreground)',
+          DEFAULT: oklchVar('--muted'),
+          foreground: oklchVar('--muted-foreground'),
         },
         accent: {
-          DEFAULT: 'var(--accent)',
-          foreground: 'var(--accent-foreground)',
+          DEFAULT: oklchVar('--accent'),
+          foreground: oklchVar('--accent-foreground'),
         },
         popover: {
-          DEFAULT: 'var(--popover)',
-          foreground: 'var(--popover-foreground)',
+          DEFAULT: oklchVar('--popover'),
+          foreground: oklchVar('--popover-foreground'),
         },
         card: {
-          DEFAULT: 'var(--card)',
-          foreground: 'var(--card-foreground)',
+          DEFAULT: oklchVar('--card'),
+          foreground: oklchVar('--card-foreground'),
         },
       },
       borderRadius: {
