@@ -16,11 +16,9 @@ export class BookingController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      if (!req.user) {
-        throw new UnauthorizedError('Authentication required');
-      }
+      const userId = this.getAuthenticatedUserId(req);
       const booking = await this.bookingService.bookTickets(
-        req.user.userId,
+        userId,
         req.params.id,
         req.body.tickets
       );
@@ -36,13 +34,18 @@ export class BookingController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      if (!req.user) {
-        throw new UnauthorizedError('Authentication required');
-      }
-      const bookings = await this.bookingService.getUserBookings(req.user.userId);
+      const userId = this.getAuthenticatedUserId(req);
+      const bookings = await this.bookingService.getUserBookings(userId);
       res.status(200).json({ bookings });
     } catch (error) {
       next(error);
     }
   };
+
+  private getAuthenticatedUserId(req: Request<any, any, any, any>): string {
+    if (!req.user) {
+      throw new UnauthorizedError('Authentication required');
+    }
+    return req.user.userId;
+  }
 }
