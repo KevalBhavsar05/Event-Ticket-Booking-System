@@ -70,14 +70,18 @@ export const updateEventSchema = createEventSchema
 export type EventIdParams = z.infer<typeof eventIdParamSchema>;
 export type UpdateEventRequestBody = z.infer<typeof updateEventSchema>;
 
-export const addSeatsSchema = z.object({
-  seats: z
+export function positiveWholeNumberField(label: string) {
+  return z
     .number({
-      required_error: 'Seats count is required',
-      invalid_type_error: 'Seats count must be a number',
+      required_error: `${label} is required`,
+      invalid_type_error: `${label} must be a number`,
     })
-    .int('Seats count must be a whole number')
-    .min(1, 'Seats count must be at least 1'),
+    .int(`${label} must be a whole number`)
+    .min(1, `${label} must be at least 1`);
+}
+
+export const addSeatsSchema = z.object({
+  seats: positiveWholeNumberField('Seats count'),
 });
 
 export type AddSeatsRequestBody = z.infer<typeof addSeatsSchema>;
