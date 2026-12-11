@@ -5,6 +5,7 @@ interface AuthShellProps {
   eyebrow: string;
   headline: string;
   subcopy: string;
+  backdropImage?: string;
 }
 
 const HIGHLIGHTS = [
@@ -25,11 +26,31 @@ const HIGHLIGHTS = [
   },
 ];
 
-export function AuthShell({ children, eyebrow, headline, subcopy }: AuthShellProps) {
+export function AuthShell({
+  children,
+  eyebrow,
+  headline,
+  subcopy,
+  backdropImage,
+}: AuthShellProps) {
   return (
     <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-12">
       {/* Architectural Left Brand Panel */}
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-foreground p-12 text-background lg:col-span-5 lg:flex xl:col-span-5">
+        {backdropImage && (
+          <>
+            <img
+              src={backdropImage}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/65 to-black/80"
+            />
+          </>
+        )}
         <div className="relative z-10 space-y-6">
           <div className="inline-flex items-center gap-2 border border-primary/40 bg-primary/15 px-3 py-1 text-xs font-medium tracking-wider text-primary uppercase">
             <Ticket className="h-3.5 w-3.5" />

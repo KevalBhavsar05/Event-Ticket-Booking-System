@@ -3,6 +3,7 @@ import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Shield, User } from 'luc
 import { FormEvent, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import backdropImage from '../../assets/Backdrop.png';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import {
@@ -87,6 +88,7 @@ export function LoginPage() {
       eyebrow="EventPulse Access"
       headline="Front-row access to every upcoming event."
       subcopy="Sign in to browse live concerts, conferences, sports, and theatre shows—and manage all your ticket bookings in one place."
+      backdropImage={backdropImage}
     >
       <Card className="border border-border shadow-sm">
         <CardHeader className="border-b border-border pb-4">

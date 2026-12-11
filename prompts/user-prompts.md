@@ -201,3 +201,12 @@ Your message to user@eventbooking.com has been blocked. See technical details be
      Price: High to Low
      Name: A to Z
      Recently Added(Default)
+
+## Prompt 42
+
+Replace @[client/assets/Backdrop.png] with Black background in @[d:\Resumes\Incubyte\Event Ticket Booking System\client\src\pages\LoginPage.tsx].
+
+## Prompt 43
+
+Replace @[d:\Resumes\Incubyte\Event Ticket Booking System\client\assets\Backdrop.png] with Black background in @[d:\Resumes\Incubyte\Event Ticket Booking System\client\src\pages\LoginPage.tsx].
+And apply black layer on it.
