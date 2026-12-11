@@ -115,16 +115,18 @@ npm run build
 - **Bookings (Protected):**
   - `POST /api/events/:id/book`
   - `POST /api/events/:id/add-seats` (Admin)
+  - `GET /api/events/:id/bookings` (Admin — per-event booking details & customer list)
   - `GET /api/bookings/me`
+  - `GET /api/bookings/metrics` (Admin — total bookings, cancelled bookings, completed events & event-wise breakdown)
   - `POST /api/bookings/:id/cancel`
 
 ---
 
 ## Test Report
 
-- **Backend Suite (`server/`):** `20/20` test suites passed (`142/142` tests — unit, live PostgreSQL integration, auto-generated unique event & booking codes, venue location links, concurrency safety, Nodemailer config, and OTP password reset tests)
+- **Backend Suite (`server/`):** `21/21` test suites passed (`152/152` tests — unit, live PostgreSQL integration, auto-generated unique event & booking codes, venue location links, admin booking metrics & per-event booking details, concurrency safety, Nodemailer config, and OTP password reset tests)
   - **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
-- **Frontend Suite (`client/`):** `6/6` Vitest + React Testing Library suites passed (`19/19` component tests covering Auth, Forgot/Reset Password OTP Flow, Events Dashboard & Booking Confirmation, My Bookings Table & Cancel Confirmation, Admin Event/Seats CRUD + Future-Date Validation, and Navbar Sign Out Confirmation)
+- **Frontend Suite (`client/`):** `7/7` Vitest + React Testing Library suites passed (`22/22` component tests covering Auth, Forgot/Reset Password OTP Flow, Events Dashboard & Booking Confirmation, My Bookings Table & Cancel Confirmation, Admin Metrics & Event-Wise Breakdown, Dedicated Event Booking Details Page, Admin CRUD + Future-Date Validation, and Navbar Sign Out Confirmation)
 - See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).
 
 ---

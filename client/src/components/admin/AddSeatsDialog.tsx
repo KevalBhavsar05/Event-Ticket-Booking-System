@@ -48,6 +48,7 @@ export function AddSeatsDialog({ event, open, onOpenChange }: AddSeatsDialogProp
       eventsService.addSeats(id, seats),
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ['events'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
       toast.success(
         `Added seats to "${data.event.name}". Available seats: ${data.event.seatsAvailable}.`
       );

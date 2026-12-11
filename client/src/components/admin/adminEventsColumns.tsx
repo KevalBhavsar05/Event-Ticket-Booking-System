@@ -1,5 +1,6 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Pencil, Plus, Ticket, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, formatEventDate } from '@/lib/format';
@@ -94,7 +95,16 @@ export function createAdminEventColumns(
       cell: ({ row }) => {
         const event = row.original;
         return (
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button asChild variant="outline" size="xs">
+              <Link
+                to={`/admin/events/${event.id}/bookings`}
+                aria-label={`View bookings for ${event.name}`}
+              >
+                <Ticket className="h-3 w-3" />
+                Bookings
+              </Link>
+            </Button>
             <Button
               type="button"
               variant="outline"

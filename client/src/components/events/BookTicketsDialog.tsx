@@ -58,6 +58,7 @@ export function BookTicketsDialog({
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['bookings', 'me'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
       toast.success(
         `Booked ${data.booking.tickets} ticket(s) for ${data.booking.event.name} (${formatCurrency(data.booking.totalPrice)}) — Ref: ${data.booking.bookingCode}`
       );

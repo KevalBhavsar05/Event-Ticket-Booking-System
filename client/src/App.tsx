@@ -6,6 +6,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { AuthProvider } from '@/context/AuthContext';
 import { queryClient } from '@/lib/queryClient';
+import { AdminEventBookingsPage } from '@/pages/AdminEventBookingsPage';
 import { AdminEventsPage } from '@/pages/AdminEventsPage';
 import { EventsPage } from '@/pages/EventsPage';
 import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
@@ -38,6 +39,7 @@ export function App() {
 
                 <Route element={<ProtectedRoute requireAdmin />}>
                   <Route path="/admin" element={<AdminEventsPage />} />
+                  <Route path="/admin/events/:id/bookings" element={<AdminEventBookingsPage />} />
                 </Route>
 
                 <Route path="*" element={<Navigate to="/" replace />} />

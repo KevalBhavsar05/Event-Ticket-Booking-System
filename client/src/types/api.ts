@@ -40,6 +40,69 @@ export interface BookingItem {
   event: EventItem;
 }
 
+export interface EventWiseBookingMetric {
+  eventId: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  venueLink: string | null;
+  category: string;
+  eventDate: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+  isCompleted: boolean;
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  ticketsBooked: number;
+  revenue: number;
+}
+
+export interface AdminBookingMetrics {
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  totalTicketsBooked: number;
+  totalRevenue: number;
+  totalEvents: number;
+  upcomingEvents: number;
+  completedEvents: number;
+  eventWiseBookings: EventWiseBookingMetric[];
+}
+
+export interface AdminBookingDetail {
+  id: string;
+  bookingCode: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPrice: number;
+  bookedAt: string;
+  status: BookingStatus;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+}
+
+export interface AdminEventBookingSummary {
+  isCompleted: boolean;
+  totalBookings: number;
+  confirmedBookings: number;
+  cancelledBookings: number;
+  ticketsBooked: number;
+  revenue: number;
+}
+
+export interface AdminEventBookingsResponse {
+  event: EventItem;
+  summary: AdminEventBookingSummary;
+  bookings: AdminBookingDetail[];
+}
+
 export interface EventSearchParams {
   name?: string;
   venue?: string;

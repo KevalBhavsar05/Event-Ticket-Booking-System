@@ -92,6 +92,7 @@ export function EventFormDialog({
     },
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ['events'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
       toast.success(
         mode === 'edit'
           ? `Updated "${data.event.name}" successfully.`

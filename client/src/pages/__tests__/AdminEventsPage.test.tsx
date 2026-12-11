@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminEventsPage } from '@/pages/AdminEventsPage';
-import { eventsService } from '@/services/api.services';
-import { EventItem } from '@/types/api';
+import { bookingsService, eventsService } from '@/services/api.services';
+import { AdminBookingMetrics, EventItem } from '@/types/api';
 
 vi.mock('@/services/api.services', () => ({
   eventsService: {
@@ -13,6 +13,9 @@ vi.mock('@/services/api.services', () => ({
     update: vi.fn(),
     remove: vi.fn(),
     addSeats: vi.fn(),
+  },
+  bookingsService: {
+    getAdminMetrics: vi.fn(),
   },
 }));
 
@@ -47,7 +50,55 @@ const MOCK_EVENTS: EventItem[] = [
   },
 ];
 
+const MOCK_METRICS: AdminBookingMetrics = {
+  totalBookings: 7,
+  confirmedBookings: 5,
+  cancelledBookings: 2,
+  totalTicketsBooked: 14,
+  totalRevenue: 4500,
+  totalEvents: 3,
+  upcomingEvents: 2,
+  completedEvents: 1,
+  eventWiseBookings: [
+    {
+      eventId: 'evt-1',
+      eventCode: 'CONC-2027-01',
+      name: 'Neon Pulse World Tour',
+      venue: 'Madison Square Arena',
+      venueLink: 'https://maps.google.com/?q=Madison+Square+Arena',
+      category: 'concert',
+      eventDate: futureIso,
+      ticketPrice: 89.5,
+      seatsAvailable: 120,
+      isCompleted: false,
+      totalBookings: 5,
+      confirmedBookings: 4,
+      cancelledBookings: 1,
+      ticketsBooked: 10,
+      revenue: 3000,
+    },
+    {
+      eventId: 'evt-past',
+      eventCode: 'CONF-2026-99',
+      name: 'Completed Dev Summit',
+      venue: 'Tech Hub',
+      venueLink: null,
+      category: 'conference',
+      eventDate: '2026-10-01T10:00:00.000Z',
+      ticketPrice: 375,
+      seatsAvailable: 0,
+      isCompleted: true,
+      totalBookings: 2,
+      confirmedBookings: 1,
+      cancelledBookings: 1,
+      ticketsBooked: 4,
+      revenue: 1500,
+    },
+  ],
+};
+
 function renderAdminPage() {
+  vi.mocked(bookingsService.getAdminMetrics).mockResolvedValue({ metrics: MOCK_METRICS });
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -242,5 +293,27 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
       await screen.findByText(/event date and time must be in the future/i)
     ).toBeInTheDocument();
     expect(eventsService.create).not.toHaveBeenCalled();
+  });
+
+  it('displays booking metrics KPIs and event-wise booking breakdown including completed events', async () => {
+    vi.mocked(eventsService.listUpcoming).mockResolvedValue({ events: MOCK_EVENTS });
+
+    renderAdminPage();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('metric-total-bookings')).toHaveTextContent('7');
+    });
+    expect(screen.getByTestId('metric-cancelled-bookings')).toHaveTextContent('2');
+    expect(screen.getByTestId('metric-completed-events')).toHaveTextContent('1');
+    expect(screen.getByTestId('metric-total-revenue')).toHaveTextContent('₹4,500.00');
+
+    fireEvent.click(screen.getByRole('tab', { name: /event-wise bookings/i }));
+
+    expect(await screen.findByText('Completed Dev Summit')).toBeInTheDocument();
+    expect(screen.getByText('Completed')).toBeInTheDocument();
+    const detailsLink = screen.getByRole('link', {
+      name: /view bookings for neon pulse world tour/i,
+    });
+    expect(detailsLink).toHaveAttribute('href', '/admin/events/evt-1/bookings');
   });
 });

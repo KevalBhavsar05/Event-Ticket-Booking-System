@@ -41,6 +41,7 @@ export function DeleteEventDialog({
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['bookings', 'me'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
       toast.success(`Deleted "${event?.name ?? 'event'}".`);
       onOpenChange(false);
     },

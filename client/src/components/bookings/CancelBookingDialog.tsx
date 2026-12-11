@@ -48,6 +48,7 @@ export function CancelBookingDialog({
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ['bookings', 'me'] });
       void queryClient.invalidateQueries({ queryKey: ['events'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin'] });
       toast.success(
         `Cancelled ${data.booking.tickets} ticket(s) for ${data.booking.event.name} (${data.booking.bookingCode}). Seats have been returned.`
       );

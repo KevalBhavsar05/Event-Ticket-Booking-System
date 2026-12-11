@@ -1,5 +1,7 @@
 import { apiRequest } from '@/lib/api';
 import {
+  AdminBookingMetrics,
+  AdminEventBookingsResponse,
   AuthResponse,
   BookingItem,
   CreateEventPayload,
@@ -98,5 +100,13 @@ export const bookingsService = {
     return apiRequest<{ booking: BookingItem }>(`/bookings/${bookingId}/cancel`, {
       method: 'POST',
     });
+  },
+
+  getAdminMetrics() {
+    return apiRequest<{ metrics: AdminBookingMetrics }>('/bookings/metrics');
+  },
+
+  listByEvent(eventId: string) {
+    return apiRequest<AdminEventBookingsResponse>(`/events/${eventId}/bookings`);
   },
 };

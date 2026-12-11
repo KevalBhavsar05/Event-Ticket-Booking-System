@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Command:** `npm --prefix server run test:coverage`
-**Result:** **20 passed / 20 total test suites** | **142 passed / 142 total tests**
+**Result:** **21 passed / 21 total test suites** | **152 passed / 152 total tests**
 
 ## Coverage Summary
 
@@ -28,7 +28,7 @@
 | `src/middlewares/errorHandler.ts` | 54.54 | 37.50 | 100.00 | 54.54 |
 | `src/config/*` | 80.00 | 71.42 | 75.00 | 81.57 |
 
-## Test Suites Executed (20 Suites / 142 Tests)
+## Test Suites Executed (21 Suites / 152 Tests)
 
 ### Unit Tests (7 Suites)
 - `tests/unit/codeGenerator.test.ts` — `generateEventCode` & `generateBookingCode` format, unambiguous charset, and uniqueness
@@ -39,7 +39,8 @@
 - `tests/unit/booking.service.test.ts` — `BookingService` (`bookTickets` with unique auto-generated `bookingCode`, `getUserBookings`, `cancelBooking`)
 - `tests/unit/mailer.test.ts` — Nodemailer testing (`jsonTransport`) & live SMTP configurations and `NodemailerMailService`
 
-### Integration Tests Against Live PostgreSQL (13 Suites)
+### Integration Tests Against Live PostgreSQL (14 Suites)
+- `tests/integration/admin.bookings.test.ts` — `GET /api/bookings/metrics` & `GET /api/events/:id/bookings` (Admin RBAC, global & event-wise booking metrics, completed events count, and per-booking customer details)
 - `tests/integration/health.test.ts` — `GET /api/health` & 404 fallback
 - `tests/integration/auth.register.test.ts` — `POST /api/auth/register`
 - `tests/integration/auth.login.test.ts` — `POST /api/auth/login`
@@ -59,12 +60,13 @@
 # Frontend Test Report
 
 **Command:** `npm --prefix client test`
-**Result:** **6 passed / 6 total test files** | **19 passed / 19 total component tests**
+**Result:** **7 passed / 7 total test files** | **22 passed / 22 total component tests**
 
 ### Frontend Component Suites (Vitest + React Testing Library)
 - `src/pages/__tests__/AuthPages.test.tsx` (4 tests) — Login & Register Zod validation, demo quick-fill, 401 alert handling, password mismatch check, JWT session persistence, and dashboard redirect.
 - `src/pages/__tests__/ForgotPasswordPage.test.tsx` (3 tests) — Login link to Forgot Password, 2-step OTP request & reset validation, password reset confirmation dialog, invalid/expired OTP alert, and redirect to `/login`.
 - `src/pages/__tests__/EventsPage.test.tsx` (3 tests) — Upcoming events rendering, disabled `"Book"` button for sold-out and already-started events, search/filter API integration, and Book Tickets modal + booking confirmation dialog.
 - `src/pages/__tests__/MyBookingsPage.test.tsx` (3 tests) — TanStack Table bookings display (including unique `bookingCode` column), `"Cancel"` button shown strictly on upcoming confirmed bookings, status filter tabs, and cancel confirmation dialog.
-- `src/pages/__tests__/AdminEventsPage.test.tsx` (5 tests) — Admin TanStack Table, Add Event (auto-generated unique `eventCode`) + confirmation, Edit Event (read-only `eventCode`) + confirmation, Add Seats + confirmation, Delete Event + confirmation, and disabled past dates + future-date validation.
+- `src/pages/__tests__/AdminEventsPage.test.tsx` (6 tests) — Admin TanStack Table, booking & completed-event metrics KPIs, Event-Wise Bookings tab, Add Event (auto-generated unique `eventCode` + optional `venueLink`) + confirmation, Edit Event + confirmation, Add Seats + confirmation, Delete Event + confirmation, and disabled past dates + future-date validation.
+- `src/pages/__tests__/AdminEventBookingsPage.test.tsx` (2 tests) — Dedicated Event Booking Details page showing event metadata, per-event booking KPIs, individual customer bookings table, status filter tabs, and live search.
 - `src/components/layout/__tests__/Navbar.test.tsx` (1 test) — Sign Out confirmation dialog verifying session is preserved until confirmed.
