@@ -133,7 +133,40 @@ npm run build
 
 ## Screenshots
 
-> Screenshots of the finished application will be added here once the frontend is complete.
+Place your screenshots inside `docs/screenshots/` using the exact filenames below:
+
+### 1. Login Page
+![Login Page](docs/screenshots/01-login.png)
+
+### 2. Registration Page
+![Registration Page](docs/screenshots/02-register.png)
+
+### 3. Forgot & Reset Password (OTP Flow)
+![Forgot and Reset Password](docs/screenshots/03-forgot-password.png)
+
+### 4. Upcoming Events Dashboard (Filters, Date Presets & Sorting)
+![Events Dashboard](docs/screenshots/04-events-dashboard.png)
+
+### 5. Book Tickets Modal & Confirmation
+![Book Tickets Modal](docs/screenshots/05-book-tickets-modal.png)
+
+### 6. My Bookings Table & Cancellation Flow
+![My Bookings](docs/screenshots/06-my-bookings.png)
+
+### 7. Admin Console — Metrics & Upcoming Events Management
+![Admin Dashboard Metrics](docs/screenshots/07-admin-dashboard-metrics.png)
+
+### 8. Admin Console — Event-Wise Bookings Breakdown
+![Admin Event-Wise Bookings](docs/screenshots/08-admin-event-wise-bookings.png)
+
+### 9. Admin — Event Booking Details Page
+![Admin Event Booking Details](docs/screenshots/09-admin-event-booking-details.png)
+
+### 10. Admin — Add / Edit Event Modal
+![Admin Add Event Modal](docs/screenshots/10-admin-add-event-modal.png)
+
+### 11. Email Notifications (Booking Confirmation, Cancellation & OTP)
+![Email Notifications](docs/screenshots/11-email-notifications.png)
 
 ---
 
