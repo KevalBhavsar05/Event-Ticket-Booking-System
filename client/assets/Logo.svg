@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <style>
+      .ticket {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 25;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .perf {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 15;
+        stroke-dasharray: 20 18;
+        stroke-linecap: round;
+      }
+      .pulse {
+        fill: none;
+        stroke: #86e100;
+        stroke-width: 23;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </defs>
+
+  
+  <g transform="translate(256, 256) scale(1.36)">
+    
+    <g transform="rotate(-45)">
+      <path class="ticket" d="
+        M -134, -90
+        L 134, -90
+        A 36 36 0 0 1 170, -54
+        L 170, -28
+        A 28 28 0 0 0 170, 28
+        L 170, 54
+        A 36 36 0 0 1 134, 90
+        L -134, 90
+        A 36 36 0 0 1 -170, 54
+        L -170, 28
+        A 28 28 0 0 0 -170, -28
+        L -170, -54
+        A 36 36 0 0 1 -134, -90
+        Z
+      " />
+      
+      <line x1="72" y1="-80" x2="72" y2="80" class="perf" />
+    </g>
+
+    
+    <path class="pulse" d="
+      M -156, 10
+      L -75, 10
+      L -58, -32
+      L -36, 46
+      L -10, -82
+      L 14, 62
+      L 36, -26
+      L 56, 12
+      L 70, 10
+      L 142, 10
+    " />
+  </g>
+</svg>
