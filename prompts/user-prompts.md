@@ -47,3 +47,7 @@ POST /api/auth/login endpoint
 
 Now build
 JWT & Admin auth middlewares (authenticate + requireRole('ADMIN')) end point
+
+## Prompt 8
+
+commit current changes

@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../../src/app';
 import { connectDatabase, disconnectDatabase, prisma } from '../../src/config/prisma';
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from '@jest/globals';
 
 describe('POST /api/auth/register (integration)', () => {
   const app = createApp();
