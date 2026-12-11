@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Command:** `npm --prefix server run test:coverage`
-**Result:** **17 passed / 17 total test suites** | **111 passed / 111 total tests**
+**Result:** **18 passed / 18 total test suites** | **118 passed / 118 total tests**
 
 ## Coverage Summary
 
@@ -30,12 +30,13 @@
 
 ## Test Suites Executed (17 Suites / 107 Tests)
 
-### Unit Tests (5 Suites)
+### Unit Tests (6 Suites)
 - `tests/unit/auth.helpers.test.ts` — `JwtTokenService` & `BcryptPasswordService`
 - `tests/unit/auth.service.test.ts` — `AuthService` (`register`, `login`, `getCurrentUser`)
 - `tests/unit/auth.middleware.test.ts` — `authenticate`, `requireRole`, `requireAdmin`
 - `tests/unit/event.service.test.ts` — `EventService` (`createEvent`, `getUpcomingEvents`, `searchEvents`, `updateEvent`, `deleteEvent`, `addSeats`)
 - `tests/unit/booking.service.test.ts` — `BookingService` (`bookTickets`, `getUserBookings`, `cancelBooking`)
+- `tests/unit/mailer.test.ts` — Nodemailer testing (`jsonTransport`) & live SMTP configurations and `NodemailerMailService`
 
 ### Integration Tests Against Live PostgreSQL (12 Suites)
 - `tests/integration/health.test.ts` — `GET /api/health` & 404 fallback

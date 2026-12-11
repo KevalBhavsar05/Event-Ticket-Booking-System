@@ -59,7 +59,7 @@ Copy the environment template and configure your credentials:
 cp .env.example .env
 ```
 
-Fill in `DATABASE_URL`, `TEST_DATABASE_URL`, and `JWT_SECRET` in `server/.env`.
+Fill in `DATABASE_URL`, `TEST_DATABASE_URL`, and `JWT_SECRET` in `server/.env`. For email sending, set `MAIL_MODE="test"` (offline `jsonTransport` for testing/local dev) or `MAIL_MODE="smtp"` with your `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM`.
 
 Generate the Prisma client, apply migrations, and optionally seed demo data:
 ```bash
@@ -121,7 +121,7 @@ npm run build
 
 ## Test Report
 
-- **Backend Suite (`server/`):** `17/17` test suites passed (`111/111` tests — unit, live PostgreSQL integration, and concurrency safety tests)
+- **Backend Suite (`server/`):** `18/18` test suites passed (`118/118` tests — unit, live PostgreSQL integration, concurrency safety, and Nodemailer config tests)
   - **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
 - **Frontend Suite (`client/`):** `5/5` Vitest + React Testing Library suites passed (`16/16` component tests covering Auth, Events Dashboard & Booking Confirmation, My Bookings Table & Cancel Confirmation, Admin Event/Seats CRUD + Future-Date Validation, and Navbar Sign Out Confirmation)
 - See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).
