@@ -143,6 +143,7 @@
         transparent 1px
       );
     background-size: 32px 32px;
+    background-position: 0 0;
     background-attachment: fixed;
   }
 
@@ -152,4 +153,49 @@
   h4 {
     @apply font-display tracking-tight;
   }
+}
+
+.grid-spotlight-layer {
+  --grid-glow-x: -999px;
+  --grid-glow-y: -999px;
+  --grid-glow-r: 320px;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklch, var(--primary) 82%, var(--foreground)) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--primary) 82%, var(--foreground)) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle var(--grid-glow-r) at var(--grid-glow-x) var(--grid-glow-y),
+      color-mix(in oklch, var(--primary) 20%, transparent) 0%,
+      transparent 72%
+    );
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+  mask-image: radial-gradient(
+    circle var(--grid-glow-r) at var(--grid-glow-x) var(--grid-glow-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.55) 48%,
+    rgba(0, 0, 0, 0) 78%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle var(--grid-glow-r) at var(--grid-glow-x) var(--grid-glow-y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.55) 48%,
+    rgba(0, 0, 0, 0) 78%
+  );
+}
+
+[data-slot="card"] {
+  transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+
+[data-slot="card"]:hover {
+  border-color: color-mix(in oklch, var(--primary) 65%, var(--border));
+  box-shadow: 0 0 28px -10px color-mix(in oklch, var(--primary) 50%, transparent);
 }

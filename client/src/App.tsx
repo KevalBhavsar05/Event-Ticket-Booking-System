@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { GridSpotlight } from '@/components/layout/GridSpotlight';
 import { Navbar } from '@/components/layout/Navbar';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { AuthProvider } from '@/context/AuthContext';
@@ -17,7 +18,8 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <div className="flex min-h-screen flex-col bg-transparent">
+          <GridSpotlight />
+          <div className="relative z-10 flex min-h-screen flex-col bg-transparent">
             <Navbar />
             <main className="flex-1">
               <Routes>

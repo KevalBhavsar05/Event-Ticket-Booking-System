@@ -142,3 +142,7 @@ I am not recienving email.
 ## Prompt 30
 
 add light grid pattern as global background.
+
+## Prompt 31
+
+I want Grid to be light up behind the card when i hover on card. 
