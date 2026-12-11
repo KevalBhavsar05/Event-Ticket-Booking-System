@@ -63,3 +63,7 @@ Now build GET /api/events/search Api End Point
 ## Prompt 11
 
 BUild PUT /api/events/:id api end point
+
+## Prompt 12
+
+Build DELETE /api/events/:id api end point

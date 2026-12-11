@@ -28,6 +28,7 @@ describe('EventService (unit)', () => {
       search: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
     };
 
     eventService = new EventService(eventRepository);
@@ -195,6 +196,28 @@ describe('EventService (unit)', () => {
       ).rejects.toThrow(ConflictError);
 
       expect(eventRepository.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteEvent', () => {
+    it('deletes an existing event by ID', async () => {
+      eventRepository.findById.mockResolvedValue(createdRecord);
+      eventRepository.delete.mockResolvedValue(undefined);
+
+      await eventService.deleteEvent(createdRecord.id);
+
+      expect(eventRepository.findById).toHaveBeenCalledWith(createdRecord.id);
+      expect(eventRepository.delete).toHaveBeenCalledWith(createdRecord.id);
+    });
+
+    it('throws NotFoundError when event does not exist', async () => {
+      eventRepository.findById.mockResolvedValue(null);
+
+      await expect(eventService.deleteEvent('missing-event-id')).rejects.toThrow(
+        NotFoundError
+      );
+
+      expect(eventRepository.delete).not.toHaveBeenCalled();
     });
   });
 });
