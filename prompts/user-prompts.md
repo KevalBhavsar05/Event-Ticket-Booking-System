@@ -100,3 +100,7 @@ Now  we can start Frontend from Authentication UI.
 ## Prompt 20
 
 Why am i not seeing any color in ui components since i have configured for personalized preset of shadcn ui
+
+## Prompt 21
+
+Now we can proceed to build Events Dashboard & Booking UI: Upcoming events grid, multi-criteria Search & Filter bar, and "Book" modal with ticket selector (disabled when sold out or already started).
