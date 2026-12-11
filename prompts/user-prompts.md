@@ -125,3 +125,8 @@ Dont Allow Admin to Create an event for past date. so in create event model disa
 
 Initialize nodemailer config for email sending.
 create two configurations one is for testing and one is for actual sending.
+
+## Prompt 27
+
+add reset passwrd functionality backend with email.
+add otp and otpexpiry field in user schema.
