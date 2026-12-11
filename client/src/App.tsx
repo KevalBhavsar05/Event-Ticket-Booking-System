@@ -17,7 +17,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <div className="flex min-h-screen flex-col bg-background">
+          <div className="flex min-h-screen flex-col bg-transparent">
             <Navbar />
             <main className="flex-1">
               <Routes>

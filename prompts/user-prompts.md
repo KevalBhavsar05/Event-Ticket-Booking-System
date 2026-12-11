@@ -134,3 +134,11 @@ add otp and otpexpiry field in user schema.
 ## Prompt 28
 
 Build Frontend Forgot Password & Reset Password UI
+
+## Prompt 29
+
+I am not recienving email.
+
+## Prompt 30
+
+add light grid pattern as global background.

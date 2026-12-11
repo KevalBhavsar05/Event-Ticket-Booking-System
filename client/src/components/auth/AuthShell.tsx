@@ -69,7 +69,7 @@ export function AuthShell({ children, eyebrow, headline, subcopy }: AuthShellPro
       </section>
 
       {/* Right Form Workspace */}
-      <section className="flex items-center justify-center bg-muted/30 px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12 xl:col-span-7">
+      <section className="flex items-center justify-center bg-transparent px-4 py-10 sm:px-6 lg:col-span-7 lg:px-12 xl:col-span-7">
         <div className="w-full max-w-md">{children}</div>
       </section>
     </div>

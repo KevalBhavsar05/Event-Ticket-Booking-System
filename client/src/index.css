@@ -131,6 +131,19 @@
 
   body {
     @apply font-sans bg-background text-foreground;
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 32px 32px;
+    background-attachment: fixed;
   }
 
   h1,
