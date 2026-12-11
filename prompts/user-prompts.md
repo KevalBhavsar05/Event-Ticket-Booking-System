@@ -150,3 +150,7 @@ I want Grid to be light up behind the card when i hover on card.
 ## Prompt 32
 
 remove grid from black cards
+
+## Prompt 33
+
+Make Event Code to be auto generated and it should be unique. and do same for booking code for each of the bookings.
