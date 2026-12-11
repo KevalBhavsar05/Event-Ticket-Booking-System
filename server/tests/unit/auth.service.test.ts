@@ -6,7 +6,7 @@ import { ConflictError, UnauthorizedError } from '../../src/errors/AppError';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import type { Mocked } from 'jest-mock';
 
-describe('AuthService - register (unit)', () => {
+describe('AuthService (unit)', () => {
   let userRepository: Mocked<IUserRepository>;
   let passwordService: Mocked<IPasswordService>;
   let tokenService: Mocked<ITokenService>;

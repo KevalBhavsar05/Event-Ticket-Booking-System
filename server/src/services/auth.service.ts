@@ -40,7 +40,7 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
-    const normalizedEmail = input.email.trim().toLowerCase();
+    const normalizedEmail = this.normalizeEmail(input.email);
     const trimmedName = input.name.trim();
 
     const existingUser = await this.userRepository.findByEmail(normalizedEmail);
@@ -61,7 +61,7 @@ export class AuthService {
   }
 
   async login(input: LoginInput): Promise<AuthResult> {
-    const normalizedEmail = input.email.trim().toLowerCase();
+    const normalizedEmail = this.normalizeEmail(input.email);
 
     const user = await this.userRepository.findByEmail(normalizedEmail);
     if (!user) {
@@ -77,6 +77,10 @@ export class AuthService {
     }
 
     return this.buildAuthResult(user);
+  }
+
+  private normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
   }
 
   private buildAuthResult(user: UserRecord): AuthResult {
