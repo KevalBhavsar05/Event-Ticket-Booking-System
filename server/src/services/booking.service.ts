@@ -20,6 +20,8 @@ export interface EventWiseBookingMetricDto {
   eventDate: Date;
   ticketPrice: number;
   seatsAvailable: number;
+  isDeleted: boolean;
+  deletedAt: Date | null;
   isCompleted: boolean;
   totalBookings: number;
   confirmedBookings: number;
@@ -37,10 +39,12 @@ export interface AdminBookingMetricsDto {
   totalEvents: number;
   upcomingEvents: number;
   completedEvents: number;
+  cancelledEvents: number;
   eventWiseBookings: EventWiseBookingMetricDto[];
 }
 
 export interface AdminEventBookingSummaryDto {
+  isDeleted: boolean;
   isCompleted: boolean;
   totalBookings: number;
   confirmedBookings: number;
@@ -82,6 +86,10 @@ export class BookingService {
     const event = await this.eventRepository.findById(eventId);
     if (!event) {
       throw new NotFoundError('Event not found');
+    }
+
+    if (event.isDeleted) {
+      throw new BadRequestError('Cannot book tickets for a cancelled event');
     }
 
     if (event.eventDate <= now) {
@@ -131,6 +139,12 @@ export class BookingService {
       throw new BadRequestError('Booking has already been cancelled');
     }
 
+    if (booking.event.isDeleted) {
+      throw new BadRequestError(
+        'This event has been cancelled by the organizer; your booking is retained for refund processing'
+      );
+    }
+
     if (booking.event.eventDate <= now) {
       throw new BadRequestError('Cannot cancel a booking after the event has started');
     }
@@ -166,12 +180,15 @@ export class BookingService {
     let totalRevenue = 0;
     let completedEvents = 0;
     let upcomingEvents = 0;
+    let cancelledEvents = 0;
 
     const eventWiseBookings: EventWiseBookingMetricDto[] = events.map((event) => {
       const eventBookings = groupedByEvent.get(event.id) ?? [];
       const summary = this.summarizeEventBookings(event, eventBookings, now);
 
-      if (summary.isCompleted) {
+      if (summary.isDeleted) {
+        cancelledEvents += 1;
+      } else if (summary.isCompleted) {
         completedEvents += 1;
       } else {
         upcomingEvents += 1;
@@ -193,6 +210,7 @@ export class BookingService {
         eventDate: event.eventDate,
         ticketPrice: event.ticketPrice,
         seatsAvailable: event.seatsAvailable,
+        deletedAt: event.deletedAt,
         ...summary,
       };
     });
@@ -206,6 +224,7 @@ export class BookingService {
       totalEvents: events.length,
       upcomingEvents,
       completedEvents,
+      cancelledEvents,
       eventWiseBookings,
     };
   }
@@ -250,7 +269,8 @@ export class BookingService {
     }
 
     return {
-      isCompleted: event.eventDate.getTime() <= now.getTime(),
+      isDeleted: event.isDeleted,
+      isCompleted: !event.isDeleted && event.eventDate.getTime() <= now.getTime(),
       totalBookings: bookings.length,
       confirmedBookings,
       cancelledBookings,

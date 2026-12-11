@@ -459,6 +459,7 @@ describe('BookingService (unit)', () => {
 
       expect(result.event.id).toBe(futureEvent.id);
       expect(result.summary).toEqual({
+        isDeleted: false,
         isCompleted: false,
         totalBookings: 2,
         confirmedBookings: 1,

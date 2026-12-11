@@ -11,6 +11,8 @@ export interface EventRecord {
   eventDate: Date;
   ticketPrice: number;
   seatsAvailable: number;
+  isDeleted: boolean;
+  deletedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,7 +51,7 @@ export interface IEventRepository {
   search(filters: EventSearchFilters, now: Date): Promise<EventRecord[]>;
   create(data: CreateEventData): Promise<EventRecord>;
   update(id: string, data: UpdateEventData): Promise<EventRecord>;
-  delete(id: string): Promise<void>;
+  softDelete(id: string, deletedAt: Date): Promise<EventRecord>;
   incrementSeats(id: string, seats: number): Promise<EventRecord>;
 }
 
@@ -64,6 +66,8 @@ function mapPrismaEvent(record: PrismaEvent): EventRecord {
     eventDate: record.eventDate,
     ticketPrice: Number(record.ticketPrice),
     seatsAvailable: record.seatsAvailable,
+    isDeleted: record.isDeleted,
+    deletedAt: record.deletedAt ?? null,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
   };
@@ -164,8 +168,15 @@ export class PrismaEventRepository implements IEventRepository {
     return mapPrismaEvent(record);
   }
 
-  async delete(id: string): Promise<void> {
-    await this.db.event.delete({ where: { id } });
+  async softDelete(id: string, deletedAt: Date): Promise<EventRecord> {
+    const record = await this.db.event.update({
+      where: { id },
+      data: {
+        isDeleted: true,
+        deletedAt,
+      },
+    });
+    return mapPrismaEvent(record);
   }
 
   async incrementSeats(id: string, seats: number): Promise<EventRecord> {

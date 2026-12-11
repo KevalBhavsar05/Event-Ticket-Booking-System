@@ -177,6 +177,7 @@ describe('Admin Booking Metrics & Event Booking Details API (integration)', () =
         })
       );
       expect(response.body.summary).toEqual({
+        isDeleted: false,
         isCompleted: false,
         totalBookings: 2,
         confirmedBookings: 1,

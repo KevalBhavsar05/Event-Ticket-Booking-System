@@ -69,7 +69,10 @@ export class EventService {
     input: UpdateEventInput,
     now: Date = new Date()
   ): Promise<EventDto> {
-    await this.getExistingEventOrThrow(id);
+    const existing = await this.getExistingEventOrThrow(id);
+    if (existing.isDeleted) {
+      throw new BadRequestError('Cannot update a cancelled event');
+    }
 
     if (input.eventDate !== undefined) {
       this.ensureFutureEventDate(input.eventDate, now);
@@ -85,9 +88,13 @@ export class EventService {
     return this.eventRepository.update(id, updateData);
   }
 
-  async deleteEvent(id: string): Promise<void> {
-    await this.getExistingEventOrThrow(id);
-    await this.eventRepository.delete(id);
+  async deleteEvent(id: string, now: Date = new Date()): Promise<EventDto> {
+    const existing = await this.getExistingEventOrThrow(id);
+    if (existing.isDeleted) {
+      throw new BadRequestError('Event has already been cancelled');
+    }
+
+    return this.eventRepository.softDelete(id, now);
   }
 
   async addSeats(id: string, seats: number): Promise<EventDto> {
@@ -95,7 +102,11 @@ export class EventService {
       throw new BadRequestError('Seats count must be a whole number of at least 1');
     }
 
-    await this.getExistingEventOrThrow(id);
+    const existing = await this.getExistingEventOrThrow(id);
+    if (existing.isDeleted) {
+      throw new BadRequestError('Cannot add seats to a cancelled event');
+    }
+
     return this.eventRepository.incrementSeats(id, seats);
   }
 

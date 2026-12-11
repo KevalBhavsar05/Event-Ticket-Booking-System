@@ -73,8 +73,8 @@ export class EventController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      await this.eventService.deleteEvent(req.params.id);
-      res.status(200).json({ message: 'Event deleted successfully' });
+      const event = await this.eventService.deleteEvent(req.params.id);
+      res.status(200).json({ message: 'Event cancelled successfully', event });
     } catch (error) {
       next(error);
     }

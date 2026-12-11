@@ -105,6 +105,8 @@ function mapPrismaBookingWithEvent(
       eventDate: record.event.eventDate,
       ticketPrice: Number(record.event.ticketPrice),
       seatsAvailable: record.event.seatsAvailable,
+      isDeleted: record.event.isDeleted,
+      deletedAt: record.event.deletedAt ?? null,
       createdAt: record.event.createdAt,
       updatedAt: record.event.updatedAt,
     },
@@ -119,6 +121,7 @@ export class PrismaBookingRepository implements IBookingRepository {
       const decremented = await tx.event.updateMany({
         where: {
           id: input.eventId,
+          isDeleted: false,
           seatsAvailable: { gte: input.tickets },
           eventDate: { gt: input.now },
         },
