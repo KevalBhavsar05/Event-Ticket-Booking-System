@@ -5,7 +5,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  // Optional: If using NeonDB connection pooling, you may also set directUrl = env("DIRECT_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum Role {

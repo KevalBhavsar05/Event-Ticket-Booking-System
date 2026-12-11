@@ -6,9 +6,10 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 
 ### Backend (`server/`)
 - **Runtime & Framework:** Node.js, Express, TypeScript
-- **Database & ORM:** PostgreSQL (NeonDB), Prisma ORM
+- **Database & ORM:** PostgreSQL ([Prisma Postgres](https://www.prisma.io/postgres) with pooled `DATABASE_URL` + non-pooled `DIRECT_URL`), Prisma ORM
 - **Validation:** Zod
 - **Authentication:** JWT + bcryptjs
+- **Email:** Nodemailer (offline `jsonTransport` for testing + live SMTP for production)
 - **Testing:** Jest + Supertest
 
 ### Frontend (`client/`)
@@ -47,7 +48,7 @@ A full-stack Event Ticket Booking System built using Test-Driven Development (TD
 
 ### Prerequisites
 - Node.js (v20+ recommended)
-- PostgreSQL database (e.g., [NeonDB](https://neon.tech))
+- PostgreSQL database ([Prisma Postgres](https://www.prisma.io/postgres) — provides both pooled and direct connection URLs)
 
 ### 1. Backend Setup (`server/`)
 ```bash
@@ -60,7 +61,7 @@ Copy the environment template and configure your credentials:
 cp .env.example .env
 ```
 
-Fill in `DATABASE_URL`, `TEST_DATABASE_URL`, and `JWT_SECRET` in `server/.env`. For email sending, set `MAIL_MODE="test"` (offline `jsonTransport` for testing/local dev) or `MAIL_MODE="smtp"` with your `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM`.
+Fill in `DATABASE_URL` (pooled Prisma Postgres URL), `DIRECT_URL` (direct non-pooled Prisma Postgres URL for migrations), `TEST_DATABASE_URL` (separate test database), and `JWT_SECRET` in `server/.env`. For email sending, set `MAIL_MODE="test"` (offline `jsonTransport` for testing/local dev) or `MAIL_MODE="smtp"` with your `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM`.
 
 Generate the Prisma client, apply migrations, and optionally seed demo data:
 ```bash
@@ -133,8 +134,6 @@ npm run build
 
 ## Screenshots
 
-Place your screenshots inside `docs/screenshots/` using the exact filenames below:
-
 ### 1. Login Page
 ![Login Page](docs/screenshots/01-login.png)
 
@@ -189,8 +188,8 @@ Place your screenshots inside `docs/screenshots/` using the exact filenames belo
 - **Authentication UI:** Used Antigravity to build `LoginPage` and `RegisterPage` styled to the `radix-lyra` olive/lime shadcn preset with Zod validation, password visibility toggle, demo quick-fill buttons, TanStack Query mutations, and Vitest + React Testing Library tests.
 - **Events Dashboard & Booking UI:** Used Antigravity to build `EventsPage`, `EventFiltersBar` (search by name, venue, category, date range, and price range), `EventCard` (auto-disabled for sold-out or already-started events), `BookTicketsDialog` (ticket quantity selector, live total price, TanStack Query invalidation), and Vitest component tests.
 - **My Bookings UI:** Used Antigravity to build `MyBookingsPage` using TanStack Table (`DataTable`) with sortable columns, status filter tabs, `Confirmed`/`Cancelled` badges, `CancelBookingDialog` confirmation (shown strictly on upcoming confirmed bookings), and Vitest component tests.
-- **Admin Panel UI:** Used Antigravity to build `AdminEventsPage` with TanStack Table, `EventFormDialog` (Create & Edit events with Zod validation), `AddSeatsDialog` (quick-add presets and projected seat preview), `DeleteEventDialog`, and Vitest component tests.
-- *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
+- **Admin Panel UI:** Used Antigravity to build `AdminEventsPage` with booking & event metrics KPIs (`Total Bookings`, `Cancelled Bookings`, `Completed Events`, `Confirmed Revenue`), Event-Wise Bookings breakdown, dedicated `AdminEventBookingsPage` (`/admin/events/:id/bookings`), `EventFormDialog` (auto-generated unique `eventCode`, optional Google Maps `venueLink`, future-only date picker), `AddSeatsDialog`, `DeleteEventDialog` (soft-delete cancellation preserving bookings for refunds), and Vitest component tests.
+- **Email & UX Enhancements (TDD):** Used Antigravity to build dual-mode Nodemailer configuration (`test` + `smtp`), OTP-based Forgot/Reset Password flow, automated Booking Confirmation & Cancellation emails, INR (₹) currency formatting, global light grid with hover spotlight, quick Date filter presets (`Today`, `Tomorrow`, `This Weekend`, `Custom Range`), and 6-mode event sorting.
 
 ### Reflection on Workflow Impact
 - AI accelerated boilerplate setup (TypeScript, Jest, Prisma, and Express middleware configuration) while letting me focus on strict Red-Green-Refactor TDD cycles, business rules, and clean architecture boundaries. Every generated piece is verified through automated tests and reviewed carefully before committing.

@@ -26,6 +26,7 @@ const envSchema = z.object({
   DATABASE_URL: isTestEnv
     ? z.string().default('postgresql://localhost:5432/event_booking_test')
     : z.string().min(1, 'DATABASE_URL is required'),
+  DIRECT_URL: optionalString,
   TEST_DATABASE_URL: z.string().optional(),
   JWT_SECRET: isTestEnv
     ? z.string().min(8).default('test-jwt-secret-key-for-tdd-kata')
