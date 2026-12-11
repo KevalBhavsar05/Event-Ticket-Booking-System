@@ -19,6 +19,7 @@ export interface EventItem {
   eventCode: string;
   name: string;
   venue: string;
+  venueLink: string | null;
   category: string;
   eventDate: string;
   ticketPrice: number;
@@ -53,6 +54,7 @@ export interface CreateEventPayload {
   eventCode?: string;
   name: string;
   venue: string;
+  venueLink?: string | null;
   category: string;
   eventDate: string;
   ticketPrice: number;

@@ -1,5 +1,5 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { CalendarClock, MapPin, XCircle } from 'lucide-react';
+import { CalendarClock, ExternalLink, MapPin, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, formatEventDate } from '@/lib/format';
@@ -40,10 +40,24 @@ export function createBookingColumns(
               <Badge variant="outline" className="h-4 px-1.5 text-[10px] capitalize">
                 {event.category}
               </Badge>
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3 w-3" />
-                {event.venue}
-              </span>
+              {event.venueLink ? (
+                <a
+                  href={event.venueLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline-offset-2 hover:text-primary hover:underline"
+                  title="Open venue location link"
+                >
+                  <MapPin className="h-3 w-3" />
+                  <span>{event.venue}</span>
+                  <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  {event.venue}
+                </span>
+              )}
             </div>
           </div>
         );

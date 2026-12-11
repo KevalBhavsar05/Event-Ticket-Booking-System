@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, PlusCircle, Save, Sparkles } from 'lucide-react';
+import { AlertCircle, ExternalLink, PlusCircle, Save, Sparkles } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,7 @@ interface EventFormDialogProps {
 const EMPTY_FORM: EventFormRawValues = {
   name: '',
   venue: '',
+  venueLink: '',
   category: 'concert',
   eventDate: '',
   ticketPrice: '',
@@ -71,6 +72,7 @@ export function EventFormDialog({
       setValues({
         name: event.name,
         venue: event.venue,
+        venueLink: event.venueLink ?? '',
         category: event.category,
         eventDate: toDateTimeLocalValue(event.eventDate),
         ticketPrice: String(event.ticketPrice),
@@ -234,6 +236,25 @@ export function EventFormDialog({
               )}
             </div>
 
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="event-venue-link">Location (Venue) Link</Label>
+                <span className="text-[10px] text-muted-foreground">Optional · Maps URL</span>
+              </div>
+              <Input
+                id="event-venue-link"
+                type="url"
+                placeholder="https://maps.google.com/?q=Madison+Square+Arena"
+                className="h-9 text-xs"
+                aria-invalid={Boolean(fieldErrors.venueLink)}
+                value={values.venueLink}
+                onChange={(e) => updateField('venueLink', e.target.value)}
+              />
+              {fieldErrors.venueLink && (
+                <p className="text-[11px] text-destructive">{fieldErrors.venueLink}</p>
+              )}
+            </div>
+
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5 sm:col-span-3">
                 <Label htmlFor="event-date">Date &amp; Time</Label>
@@ -338,6 +359,17 @@ export function EventFormDialog({
                 {pendingPayload.venue} ·{' '}
                 <span className="capitalize">{pendingPayload.category}</span>
               </p>
+              {pendingPayload.venueLink && (
+                <a
+                  href={pendingPayload.venueLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex max-w-full items-center gap-1 truncate text-[11px] font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{pendingPayload.venueLink}</span>
+                </a>
+              )}
               <p className="text-muted-foreground">
                 {formatEventDate(pendingPayload.eventDate)}
               </p>

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   CalendarClock,
+  ExternalLink,
   MapPin,
   Minus,
   Plus,
@@ -119,8 +120,20 @@ export function BookTicketsDialog({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5 border border-border bg-muted/40 p-3 text-xs">
               <div className="flex items-center gap-2 text-foreground">
-                <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                <span>{event.venue}</span>
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                {event.venueLink ? (
+                  <a
+                    href={event.venueLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 underline-offset-2 hover:text-primary hover:underline"
+                  >
+                    <span>{event.venue}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                  </a>
+                ) : (
+                  <span>{event.venue}</span>
+                )}
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <CalendarClock className="h-3.5 w-3.5" />

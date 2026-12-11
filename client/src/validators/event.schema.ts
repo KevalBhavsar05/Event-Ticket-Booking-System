@@ -13,6 +13,23 @@ export const eventFormSchema = z.object({
     .trim()
     .min(2, 'Venue must be at least 2 characters')
     .max(200, 'Venue must be at most 200 characters'),
+  venueLink: z
+    .string()
+    .trim()
+    .max(500, 'Venue link must be at most 500 characters')
+    .refine(
+      (value) => {
+        if (!value) return true;
+        try {
+          const parsed = new URL(value);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch {
+          return false;
+        }
+      },
+      'Venue link must be a valid http:// or https:// URL'
+    )
+    .transform((value) => (value.length > 0 ? value : null)),
   category: z
     .string()
     .trim()
@@ -46,6 +63,7 @@ export const addSeatsFormSchema = z.object({
 export type EventFormRawValues = {
   name: string;
   venue: string;
+  venueLink: string;
   category: string;
   eventDate: string;
   ticketPrice: string;

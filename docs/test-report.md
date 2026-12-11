@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-11
 **Command:** `npm --prefix server run test:coverage`
-**Result:** **20 passed / 20 total test suites** | **138 passed / 138 total tests**
+**Result:** **20 passed / 20 total test suites** | **142 passed / 142 total tests**
 
 ## Coverage Summary
 
@@ -28,7 +28,7 @@
 | `src/middlewares/errorHandler.ts` | 54.54 | 37.50 | 100.00 | 54.54 |
 | `src/config/*` | 80.00 | 71.42 | 75.00 | 81.57 |
 
-## Test Suites Executed (20 Suites / 138 Tests)
+## Test Suites Executed (20 Suites / 142 Tests)
 
 ### Unit Tests (7 Suites)
 - `tests/unit/codeGenerator.test.ts` — `generateEventCode` & `generateBookingCode` format, unambiguous charset, and uniqueness

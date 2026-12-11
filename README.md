@@ -122,7 +122,7 @@ npm run build
 
 ## Test Report
 
-- **Backend Suite (`server/`):** `20/20` test suites passed (`138/138` tests — unit, live PostgreSQL integration, auto-generated unique event & booking codes, concurrency safety, Nodemailer config, and OTP password reset tests)
+- **Backend Suite (`server/`):** `20/20` test suites passed (`142/142` tests — unit, live PostgreSQL integration, auto-generated unique event & booking codes, venue location links, concurrency safety, Nodemailer config, and OTP password reset tests)
   - **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
 - **Frontend Suite (`client/`):** `6/6` Vitest + React Testing Library suites passed (`19/19` component tests covering Auth, Forgot/Reset Password OTP Flow, Events Dashboard & Booking Confirmation, My Bookings Table & Cancel Confirmation, Admin Event/Seats CRUD + Future-Date Validation, and Navbar Sign Out Confirmation)
 - See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).

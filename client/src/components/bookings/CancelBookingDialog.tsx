@@ -1,5 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, AlertTriangle, CalendarClock, Loader2, MapPin } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CalendarClock,
+  ExternalLink,
+  Loader2,
+  MapPin,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -91,8 +98,20 @@ export function CancelBookingDialog({
             </span>
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" />
-            <span>{booking.event.venue}</span>
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            {booking.event.venueLink ? (
+              <a
+                href={booking.event.venueLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 underline-offset-2 hover:text-primary hover:underline"
+              >
+                <span>{booking.event.venue}</span>
+                <ExternalLink className="h-3 w-3 shrink-0" />
+              </a>
+            ) : (
+              <span>{booking.event.venue}</span>
+            )}
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
             <CalendarClock className="h-3.5 w-3.5" />

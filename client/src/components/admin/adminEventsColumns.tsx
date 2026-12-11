@@ -1,5 +1,5 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, formatEventDate } from '@/lib/format';
@@ -30,7 +30,20 @@ export function createAdminEventColumns(
       cell: ({ row }) => (
         <div className="min-w-[190px]">
           <p className="font-semibold text-foreground">{row.original.name}</p>
-          <p className="text-[11px] text-muted-foreground">{row.original.venue}</p>
+          {row.original.venueLink ? (
+            <a
+              href={row.original.venueLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] text-muted-foreground underline-offset-2 hover:text-primary hover:underline"
+              title="Open venue location link"
+            >
+              <span>{row.original.venue}</span>
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </a>
+          ) : (
+            <p className="text-[11px] text-muted-foreground">{row.original.venue}</p>
+          )}
         </div>
       ),
     },

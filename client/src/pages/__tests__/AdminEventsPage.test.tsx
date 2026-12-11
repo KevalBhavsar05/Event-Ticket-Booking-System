@@ -24,6 +24,7 @@ const MOCK_EVENTS: EventItem[] = [
     eventCode: 'CONC-2027-01',
     name: 'Neon Pulse World Tour',
     venue: 'Madison Square Arena',
+    venueLink: 'https://maps.google.com/?q=Madison+Square+Arena',
     category: 'concert',
     eventDate: futureIso,
     ticketPrice: 89.5,
@@ -36,6 +37,7 @@ const MOCK_EVENTS: EventItem[] = [
     eventCode: 'SPRT-2027-02',
     name: 'City Basketball Showcase',
     venue: 'National Stadium',
+    venueLink: null,
     category: 'sports',
     eventDate: futureIso,
     ticketPrice: 65,
@@ -86,8 +88,11 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     fireEvent.change(screen.getByLabelText(/event name/i), {
       target: { value: 'Hamlet Live' },
     });
-    fireEvent.change(screen.getByLabelText(/venue/i), {
+    fireEvent.change(screen.getByLabelText(/^venue$/i), {
       target: { value: 'Royal Theatre' },
+    });
+    fireEvent.change(screen.getByLabelText(/location \(venue\) link/i), {
+      target: { value: 'https://maps.google.com/?q=Royal+Theatre' },
     });
     fireEvent.change(screen.getByLabelText(/date & time/i), {
       target: { value: '2027-08-15T19:00' },
@@ -110,6 +115,7 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
         expect.objectContaining({
           name: 'Hamlet Live',
           venue: 'Royal Theatre',
+          venueLink: 'https://maps.google.com/?q=Royal+Theatre',
           category: 'theatre',
           ticketPrice: 55,
           seatsAvailable: 100,
@@ -135,6 +141,9 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     const nameInput = await screen.findByLabelText(/event name/i);
     expect(nameInput).toHaveValue('Neon Pulse World Tour');
     expect(screen.getByTestId('event-code-readonly')).toHaveTextContent('CONC-2027-01');
+    expect(screen.getByLabelText(/location \(venue\) link/i)).toHaveValue(
+      'https://maps.google.com/?q=Madison+Square+Arena'
+    );
 
     fireEvent.change(nameInput, { target: { value: 'Neon Pulse Encore' } });
     fireEvent.click(screen.getByRole('button', { name: /save changes/i }));
@@ -214,7 +223,7 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
     fireEvent.change(screen.getByLabelText(/event name/i), {
       target: { value: 'Expired Concert' },
     });
-    fireEvent.change(screen.getByLabelText(/venue/i), {
+    fireEvent.change(screen.getByLabelText(/^venue$/i), {
       target: { value: 'Old Arena' },
     });
     fireEvent.change(dateInput, {

@@ -31,6 +31,7 @@ const MOCK_EVENTS: EventItem[] = [
     eventCode: 'CONC-001',
     name: 'Neon Pulse World Tour',
     venue: 'Madison Square Arena',
+    venueLink: 'https://maps.google.com/?q=Madison+Square+Arena',
     category: 'concert',
     eventDate: futureDate,
     ticketPrice: 80,
@@ -43,6 +44,7 @@ const MOCK_EVENTS: EventItem[] = [
     eventCode: 'SPRT-002',
     name: 'Sold Out Finals',
     venue: 'National Stadium',
+    venueLink: null,
     category: 'sports',
     eventDate: futureDate,
     ticketPrice: 120,
@@ -55,6 +57,7 @@ const MOCK_EVENTS: EventItem[] = [
     eventCode: 'CONF-003',
     name: 'Already Started Expo',
     venue: 'City Hall',
+    venueLink: null,
     category: 'conference',
     eventDate: pastDate,
     ticketPrice: 50,
@@ -89,6 +92,12 @@ describe('EventsPage (dashboard, search/filter, and booking modal)', () => {
     renderEventsPage();
 
     expect(await screen.findByText('Neon Pulse World Tour')).toBeInTheDocument();
+    const venueAnchor = screen.getByRole('link', { name: /madison square arena/i });
+    expect(venueAnchor).toHaveAttribute(
+      'href',
+      'https://maps.google.com/?q=Madison+Square+Arena'
+    );
+    expect(venueAnchor).toHaveAttribute('target', '_blank');
     expect(screen.getByText('Sold Out Finals')).toBeInTheDocument();
     expect(screen.getByText('Already Started Expo')).toBeInTheDocument();
 

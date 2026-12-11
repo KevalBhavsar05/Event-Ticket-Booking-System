@@ -1,4 +1,4 @@
-import { CalendarClock, MapPin, Ticket, Users } from 'lucide-react';
+import { CalendarClock, ExternalLink, MapPin, Ticket, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -53,7 +53,20 @@ export function EventCard({ event, onBookClick }: EventCardProps) {
         <CardContent className="space-y-3">
           <div className="flex items-start gap-2 text-xs text-muted-foreground">
             <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/70" />
-            <span className="text-foreground/90">{event.venue}</span>
+            {event.venueLink ? (
+              <a
+                href={event.venueLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-foreground/90 underline-offset-2 hover:text-primary hover:underline"
+                title="Open venue location link"
+              >
+                <span>{event.venue}</span>
+                <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+              </a>
+            ) : (
+              <span className="text-foreground/90">{event.venue}</span>
+            )}
           </div>
 
           <div className="flex items-start gap-2 text-xs text-muted-foreground">
