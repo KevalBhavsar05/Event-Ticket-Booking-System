@@ -96,6 +96,12 @@ npm run dev
 
 The frontend runs on `http://localhost:5173` and proxies `/api/*` requests to `http://localhost:5000` by default (or configure `VITE_API_BASE_URL` in `client/.env` from `client/.env.example`).
 
+Run frontend tests and coverage:
+```bash
+npm test
+npm run test:coverage
+```
+
 Build for production:
 ```bash
 npm run build
@@ -128,6 +134,7 @@ npm run build
 - **Backend Suite (`server/`):** `23/23` test suites passed (`165/165` tests — unit, live PostgreSQL integration, auto-generated unique event & booking codes, venue location links, soft-delete event cancellation preserving bookings for refunds, booking & cancellation email notifications, multi-criteria search & 6-mode sorting, admin booking metrics & per-event booking details, concurrency safety, Nodemailer config, and OTP password reset tests)
   - **Coverage:** `94.51%` Statements | `82.60%` Branches | `99.03%` Functions | `94.67%` Lines (`100%` across all `services/` and `routes/`)
 - **Frontend Suite (`client/`):** `8/8` Vitest + React Testing Library suites passed (`27/27` tests covering Auth, Forgot/Reset Password OTP Flow, Events Dashboard, Date Presets & 6-Mode Sorting, Booking Confirmation, Cancelled Event UI States, My Bookings Table & Cancel Confirmation, Admin Metrics & Event-Wise Breakdown, Dedicated Event Booking Details Page, Admin CRUD + Future-Date Validation, and Navbar Sign Out Confirmation)
+  - **Coverage:** `83.47%` Statements | `82.64%` Branches | `76.30%` Functions | `83.47%` Lines (`100%` across `AuthShell`, `EventCard`, `eventFilters`, `format`, and `auth.schema`)
 - See the full detailed breakdown in [docs/test-report.md](docs/test-report.md).
 
 ---

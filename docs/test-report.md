@@ -61,15 +61,40 @@
 
 # Frontend Test Report
 
-**Command:** `npm --prefix client test`
+**Date:** 2026-12-12
+**Command:** `npm --prefix client run test:coverage`
 **Result:** **8 passed / 8 total test files** | **27 passed / 27 total component & helper tests**
 
-### Frontend Test Suites (Vitest + React Testing Library)
+## Coverage Summary
+
+| Metric | Percentage |
+| --- | --- |
+| **Statements** | **83.47%** |
+| **Branches** | **82.64%** |
+| **Functions** | **76.30%** |
+| **Lines** | **83.47%** |
+
+### Per-Layer Breakdown
+
+| Layer / File | % Stmts | % Branch | % Funcs | % Lines |
+| --- | ---: | ---: | ---: | ---: |
+| `src/components/auth/*` (`AuthShell.tsx`) | 100.00 | 100.00 | 100.00 | 100.00 |
+| `src/validators/*` (`auth.schema.ts`, `event.schema.ts`) | 98.58 | 88.88 | 100.00 | 98.58 |
+| `src/components/admin/*` (modals & TanStack Table columns) | 93.57 | 84.55 | 81.96 | 93.57 |
+| `src/components/ui/*` (Radix & DataTable primitives) | 90.20 | 90.00 | 81.25 | 90.20 |
+| `src/context/AuthContext.tsx` | 90.14 | 88.88 | 100.00 | 90.14 |
+| `src/components/bookings/*` (table columns & cancel modal) | 89.66 | 84.21 | 75.00 | 89.66 |
+| `src/pages/*` (all 7 pages) | 86.46 | 79.43 | 74.66 | 86.46 |
+| `src/components/events/*` (`EventCard` 100%, modal, filters) | 85.62 | 80.43 | 61.29 | 85.62 |
+| `src/lib/*` (`eventFilters`, `format`, `utils` 100%) | 70.68 | 94.28 | 83.33 | 70.68 |
+| `src/components/layout/*` (`Navbar` 95.23%) | 50.20 | 70.58 | 66.66 | 50.20 |
+
+### Frontend Test Suites Executed (8 Suites / 27 Tests)
 - `src/lib/__tests__/eventFilters.test.ts` (3 tests) — Date presets (`Today`, `Tomorrow`, `This Weekend` across weekdays/Sat/Sun) and all 6 event sorting modes.
 - `src/pages/__tests__/AuthPages.test.tsx` (4 tests) — Login & Register Zod validation, demo quick-fill, 401 alert handling, password mismatch check, JWT session persistence, and dashboard redirect.
 - `src/pages/__tests__/ForgotPasswordPage.test.tsx` (3 tests) — Login link to Forgot Password, 2-step OTP request & reset validation, password reset confirmation dialog, invalid/expired OTP alert, and redirect to `/login`.
 - `src/pages/__tests__/EventsPage.test.tsx` (4 tests) — Upcoming events rendering, disabled `"Book"` button for sold-out, started, and cancelled events, search/filter + Date presets (`Today`, `Tomorrow`, `This Weekend`, `Custom Range`), 6-mode Sort dropdown, and Book Tickets modal + confirmation dialog.
 - `src/pages/__tests__/MyBookingsPage.test.tsx` (3 tests) — TanStack Table bookings display (including unique `bookingCode` column), `"Cancel"` button shown strictly on upcoming confirmed bookings, status filter tabs, and cancel confirmation dialog.
-- `src/pages/__tests__/AdminEventsPage.test.tsx` (6 tests) — Admin TanStack Table, booking & completed-event metrics KPIs, Event-Wise Bookings tab, Add Event (auto-generated unique `eventCode` + optional `venueLink`) + confirmation, Edit Event + confirmation, Add Seats + confirmation, Delete Event + confirmation, and disabled past dates + future-date validation.
+- `src/pages/__tests__/AdminEventsPage.test.tsx` (6 tests) — Admin TanStack Table, booking & completed-event metrics KPIs, Event-Wise Bookings tab, Add Event (auto-generated unique `eventCode` + optional `venueLink`) + confirmation, Edit Event + confirmation, Add Seats + confirmation, Delete/Cancel Event + confirmation, and disabled past dates + future-date validation.
 - `src/pages/__tests__/AdminEventBookingsPage.test.tsx` (3 tests) — Dedicated Event Booking Details page showing event metadata, per-event booking KPIs, cancelled event refund preservation banner, individual customer bookings table, status filter tabs, and live search.
 - `src/components/layout/__tests__/Navbar.test.tsx` (1 test) — Sign Out confirmation dialog verifying session is preserved until confirmed.
