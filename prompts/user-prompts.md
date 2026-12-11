@@ -71,3 +71,7 @@ Build DELETE /api/events/:id api end point
 ## Prompt 13
 
 Build POST /api/events/:id/add-seats 
+
+## Prompt 14
+
+Build POST /api/events/:id/book
