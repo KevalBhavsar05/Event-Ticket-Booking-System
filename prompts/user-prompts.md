@@ -179,3 +179,13 @@ Seed Venulink.
 ## Prompt 39
 
 Send Email to user on Successfull Booking and Successful Cancel by User Side.
+
+## Prompt 40
+
+got error in sending mail like:
+Mail Delivery Subsystem <mailer-daemon@googlemail.com>
+00:21 (3 minutes ago)
+to me
+Message blocked
+Your message to user@eventbooking.com has been blocked. See technical details below for more information.
+[LEARN MORE](https://aka.ms/EXOSmtpErrors)
