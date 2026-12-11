@@ -2,12 +2,14 @@ import { AuthService } from '../../src/services/auth.service';
 import { IUserRepository, UserRecord } from '../../src/repositories/user.repository';
 import { IPasswordService } from '../../src/services/password.service';
 import { ITokenService } from '../../src/services/token.service';
-import { ConflictError } from '../../src/errors/AppError';
+import { ConflictError, UnauthorizedError } from '../../src/errors/AppError';
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+import type { Mocked } from 'jest-mock';
 
 describe('AuthService - register (unit)', () => {
-  let userRepository: jest.Mocked<IUserRepository>;
-  let passwordService: jest.Mocked<IPasswordService>;
-  let tokenService: jest.Mocked<ITokenService>;
+  let userRepository: Mocked<IUserRepository>;
+  let passwordService: Mocked<IPasswordService>;
+  let tokenService: Mocked<ITokenService>;
   let authService: AuthService;
 
   const createdUser: UserRecord = {
@@ -89,5 +91,65 @@ describe('AuthService - register (unit)', () => {
 
     expect(passwordService.hash).not.toHaveBeenCalled();
     expect(userRepository.create).not.toHaveBeenCalled();
+  });
+
+  describe('login', () => {
+    it('authenticates valid credentials, normalizes email, signs JWT, and omits passwordHash', async () => {
+      userRepository.findByEmail.mockResolvedValue(createdUser);
+      passwordService.compare.mockResolvedValue(true);
+      tokenService.sign.mockReturnValue('login-jwt-token');
+
+      const result = await authService.login({
+        email: '  ALICE@Example.com ',
+        password: 'Password123!',
+      });
+
+      expect(userRepository.findByEmail).toHaveBeenCalledWith('alice@example.com');
+      expect(passwordService.compare).toHaveBeenCalledWith('Password123!', createdUser.passwordHash);
+      expect(tokenService.sign).toHaveBeenCalledWith({
+        userId: createdUser.id,
+        email: createdUser.email,
+        role: 'USER',
+      });
+      expect(result).toEqual({
+        user: {
+          id: createdUser.id,
+          name: createdUser.name,
+          email: createdUser.email,
+          role: 'USER',
+          createdAt: createdUser.createdAt,
+        },
+        token: 'login-jwt-token',
+      });
+      expect('passwordHash' in result.user).toBe(false);
+    });
+
+    it('throws UnauthorizedError when user email does not exist', async () => {
+      userRepository.findByEmail.mockResolvedValue(null);
+
+      await expect(
+        authService.login({
+          email: 'unknown@example.com',
+          password: 'Password123!',
+        })
+      ).rejects.toThrow(UnauthorizedError);
+
+      expect(passwordService.compare).not.toHaveBeenCalled();
+      expect(tokenService.sign).not.toHaveBeenCalled();
+    });
+
+    it('throws UnauthorizedError when password does not match', async () => {
+      userRepository.findByEmail.mockResolvedValue(createdUser);
+      passwordService.compare.mockResolvedValue(false);
+
+      await expect(
+        authService.login({
+          email: 'alice@example.com',
+          password: 'WrongPassword!',
+        })
+      ).rejects.toThrow(UnauthorizedError);
+
+      expect(tokenService.sign).not.toHaveBeenCalled();
+    });
   });
 });

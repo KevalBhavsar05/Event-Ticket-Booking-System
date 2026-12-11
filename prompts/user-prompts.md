@@ -37,3 +37,8 @@ I have replaced databse url and test url with prisma
 ## Prompt 5
 
 Now I we create User Authentication (POST /api/auth/register first.
+
+## Prompt 6
+
+Now build
+POST /api/auth/login endpoint 
