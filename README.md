@@ -86,7 +86,7 @@ npm run test:coverage
 ## API Endpoints Overview
 
 - **Health:** `GET /api/health`
-- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`
+- **Auth:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` (Protected)
 - **Events (Protected):**
   - `POST /api/events` (Admin)
   - `GET /api/events`
@@ -120,7 +120,7 @@ npm run test:coverage
 
 ### How I Used AI
 - **Project & Backend Setup:** Used Antigravity to scaffold the initial repository structure, TypeScript/Express configuration, Jest + Supertest testing setup, Prisma database schema for PostgreSQL, and clean layered architecture (`controllers`, `services`, `repositories`, `validators`, `middlewares`).
-- **Authentication (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/auth/register` and `POST /api/auth/login` with Zod validation, bcryptjs password hashing, and JWT issuance.
+- **Authentication (TDD):** Used Antigravity to write failing unit and integration tests first, then implement and refactor `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, and JWT/RBAC auth middlewares (`authenticate`, `requireRole`, `requireAdmin`) with Zod validation, bcryptjs password hashing, and JWT verification.
 - *(This section will be updated continuously throughout backend TDD cycles and frontend development.)*
 
 ### Reflection on Workflow Impact

@@ -3,6 +3,20 @@ import { ForbiddenError, UnauthorizedError } from '../errors/AppError';
 import { ITokenService, JwtTokenService } from '../services/token.service';
 import { UserRole } from '../types/express';
 
+const BEARER_PREFIX = 'Bearer ';
+
+/**
+ * Extracts the raw JWT from a Bearer Authorization header.
+ */
+function extractBearerToken(authorizationHeader?: string): string | null {
+  if (!authorizationHeader || !authorizationHeader.startsWith(BEARER_PREFIX)) {
+    return null;
+  }
+
+  const token = authorizationHeader.slice(BEARER_PREFIX.length).trim();
+  return token.length > 0 ? token : null;
+}
+
 /**
  * Factory creating JWT authentication middleware with injectable ITokenService.
  * Verifies the Bearer token and attaches the decoded user payload to req.user.
@@ -11,13 +25,7 @@ export function createAuthenticateMiddleware(
   tokenService: ITokenService = new JwtTokenService()
 ) {
   return (req: Request, _res: Response, next: NextFunction): void => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      next(new UnauthorizedError('Missing or invalid authorization token'));
-      return;
-    }
-
-    const token = authHeader.slice('Bearer '.length).trim();
+    const token = extractBearerToken(req.headers.authorization);
     if (!token) {
       next(new UnauthorizedError('Missing or invalid authorization token'));
       return;

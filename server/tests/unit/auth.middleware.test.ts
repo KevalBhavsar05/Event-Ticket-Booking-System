@@ -66,6 +66,19 @@ describe('Auth Middlewares (unit)', () => {
       expect(tokenService.verify).not.toHaveBeenCalled();
     });
 
+    it('forwards UnauthorizedError when Bearer token value is blank', () => {
+      const req = {
+        headers: { authorization: 'Bearer    ' },
+      } as Request;
+
+      const middleware = createAuthenticateMiddleware(tokenService);
+      middleware(req, res as Response, next);
+
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(next.mock.calls[0][0]).toBeInstanceOf(UnauthorizedError);
+      expect(tokenService.verify).not.toHaveBeenCalled();
+    });
+
     it('forwards UnauthorizedError when token verification throws', () => {
       tokenService.verify.mockImplementation(() => {
         throw new Error('jwt expired');
