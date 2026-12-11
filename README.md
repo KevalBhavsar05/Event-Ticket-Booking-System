@@ -149,9 +149,11 @@ Place your screenshots inside `docs/screenshots/` using the exact filenames belo
 
 ### 5. Book Tickets Modal & Confirmation
 ![Book Tickets Modal](docs/screenshots/05-book-tickets-modal.png)
+![Confirmation](docs/screenshots/05-confirmation.png)
 
 ### 6. My Bookings Table & Cancellation Flow
 ![My Bookings](docs/screenshots/06-my-bookings.png)
+![Cancellation](docs/screenshots/06-cancellation.png)
 
 ### 7. Admin Console — Metrics & Upcoming Events Management
 ![Admin Dashboard Metrics](docs/screenshots/07-admin-dashboard-metrics.png)
@@ -164,9 +166,12 @@ Place your screenshots inside `docs/screenshots/` using the exact filenames belo
 
 ### 10. Admin — Add / Edit Event Modal
 ![Admin Add Event Modal](docs/screenshots/10-admin-add-event-modal.png)
+![Admin Edit Event Modal](docs/screenshots/10-admin-edit-event-modal.png)
 
 ### 11. Email Notifications (Booking Confirmation, Cancellation & OTP)
-![Email Notifications](docs/screenshots/11-email-notifications.png)
+![Email Notifications - Booking Confirmation](docs/screenshots/11-email-notifications-confirm-booking.png)
+![Email Notifications - Cancel Booking Confirmation](docs/screenshots/11-email-notifications-cancel-booking.png)
+![Email Notifications - Reset Password OTP](docs/screenshots/11-email-notifications-reset-password.png)
 
 ---
 
