@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+function emptyToUndefined(value: unknown): unknown {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length === 0 ? undefined : trimmed;
+  }
+  return value;
+}
+
 export const eventCodeField = z
   .string({ required_error: 'Event code is required' })
   .trim()
@@ -46,7 +55,7 @@ export const seatsAvailableField = z
   .min(0, 'Seats available cannot be negative');
 
 export const createEventSchema = z.object({
-  eventCode: eventCodeField,
+  eventCode: z.preprocess(emptyToUndefined, eventCodeField.optional()),
   name: eventNameField,
   venue: eventVenueField,
   category: eventCategoryField,
@@ -61,8 +70,16 @@ export const eventIdParamSchema = z.object({
   id: z.string({ required_error: 'Event ID is required' }).trim().min(1, 'Event ID is required'),
 });
 
-export const updateEventSchema = createEventSchema
-  .partial()
+export const updateEventSchema = z
+  .object({
+    eventCode: eventCodeField.optional(),
+    name: eventNameField.optional(),
+    venue: eventVenueField.optional(),
+    category: eventCategoryField.optional(),
+    eventDate: eventDateField.optional(),
+    ticketPrice: ticketPriceField.optional(),
+    seatsAvailable: seatsAvailableField.optional(),
+  })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided to update an event',
   });
@@ -87,15 +104,6 @@ export const addSeatsSchema = z.object({
 export type AddSeatsRequestBody = z.infer<typeof addSeatsSchema>;
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-
-function emptyToUndefined(value: unknown): unknown {
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    return trimmed.length === 0 ? undefined : trimmed;
-  }
-  return value;
-}
 
 const optionalTrimmedString = z.preprocess(emptyToUndefined, z.string().optional());
 

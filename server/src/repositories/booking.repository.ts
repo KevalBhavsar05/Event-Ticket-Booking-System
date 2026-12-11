@@ -10,6 +10,7 @@ import { EventRecord } from './event.repository';
 
 export interface BookingWithEventRecord {
   id: string;
+  bookingCode: string;
   userId: string;
   eventId: string;
   tickets: number;
@@ -22,6 +23,7 @@ export interface BookingWithEventRecord {
 }
 
 export interface AtomicBookInput {
+  bookingCode: string;
   userId: string;
   eventId: string;
   tickets: number;
@@ -41,6 +43,7 @@ export interface AtomicCancelInput {
  */
 export interface IBookingRepository {
   bookTicketsAtomically(input: AtomicBookInput): Promise<BookingWithEventRecord>;
+  findByBookingCode(bookingCode: string): Promise<BookingWithEventRecord | null>;
   findByUserId(userId: string): Promise<BookingWithEventRecord[]>;
   findById(id: string): Promise<BookingWithEventRecord | null>;
   cancelBookingAtomically(input: AtomicCancelInput): Promise<BookingWithEventRecord>;
@@ -53,6 +56,7 @@ function mapPrismaBookingWithEvent(
 ): BookingWithEventRecord {
   return {
     id: record.id,
+    bookingCode: record.bookingCode,
     userId: record.userId,
     eventId: record.eventId,
     tickets: record.tickets,
@@ -100,6 +104,7 @@ export class PrismaBookingRepository implements IBookingRepository {
 
       const booking = await tx.booking.create({
         data: {
+          bookingCode: input.bookingCode,
           userId: input.userId,
           eventId: input.eventId,
           tickets: input.tickets,
@@ -112,7 +117,16 @@ export class PrismaBookingRepository implements IBookingRepository {
       });
 
       return mapPrismaBookingWithEvent(booking);
+    }, { maxWait: 10000, timeout: 15000 });
+  }
+
+  async findByBookingCode(bookingCode: string): Promise<BookingWithEventRecord | null> {
+    const record = await this.db.booking.findUnique({
+      where: { bookingCode },
+      include: { event: true },
     });
+
+    return record ? mapPrismaBookingWithEvent(record) : null;
   }
 
   async findByUserId(userId: string): Promise<BookingWithEventRecord[]> {
@@ -168,6 +182,6 @@ export class PrismaBookingRepository implements IBookingRepository {
       });
 
       return mapPrismaBookingWithEvent(cancelled);
-    });
+    }, { maxWait: 10000, timeout: 15000 });
   }
 }

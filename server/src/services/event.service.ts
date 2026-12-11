@@ -1,4 +1,4 @@
-import { BadRequestError, ConflictError, NotFoundError } from '../errors/AppError';
+import { AppError, BadRequestError, ConflictError, NotFoundError } from '../errors/AppError';
 import {
   CreateEventData,
   EventRecord,
@@ -6,10 +6,15 @@ import {
   IEventRepository,
   UpdateEventData,
 } from '../repositories/event.repository';
+import { generateEventCode } from '../utils/codeGenerator';
 
-export type CreateEventInput = CreateEventData;
+export type CreateEventInput = Omit<CreateEventData, 'eventCode'> & {
+  eventCode?: string;
+};
 export type UpdateEventInput = UpdateEventData;
 export type EventDto = EventRecord;
+
+const MAX_CODE_GENERATION_ATTEMPTS = 10;
 
 /**
  * Handles event management business rules and upcoming event retrieval.
@@ -20,14 +25,17 @@ export class EventService {
   async createEvent(input: CreateEventInput, now: Date = new Date()): Promise<EventDto> {
     this.ensureFutureEventDate(input.eventDate, now);
 
-    const normalizedCode = this.normalizeEventCode(input.eventCode);
-    await this.ensureUniqueEventCode(normalizedCode);
+    const trimmedCategory = input.category.trim();
+    const providedCode = input.eventCode?.trim();
+    const resolvedCode = providedCode
+      ? await this.resolveProvidedEventCode(providedCode)
+      : await this.generateUniqueEventCode(trimmedCategory, input.eventDate);
 
     return this.eventRepository.create({
-      eventCode: normalizedCode,
+      eventCode: resolvedCode,
       name: input.name.trim(),
       venue: input.venue.trim(),
-      category: input.category.trim(),
+      category: trimmedCategory,
       eventDate: input.eventDate,
       ticketPrice: input.ticketPrice,
       seatsAvailable: input.seatsAvailable,
@@ -119,6 +127,31 @@ export class EventService {
         ? { seatsAvailable: input.seatsAvailable }
         : {}),
     };
+  }
+
+  private async resolveProvidedEventCode(eventCode: string): Promise<string> {
+    const normalizedCode = this.normalizeEventCode(eventCode);
+    await this.ensureUniqueEventCode(normalizedCode);
+    return normalizedCode;
+  }
+
+  private async generateUniqueEventCode(
+    category: string,
+    eventDate: Date
+  ): Promise<string> {
+    for (let attempt = 0; attempt < MAX_CODE_GENERATION_ATTEMPTS; attempt += 1) {
+      const candidate = generateEventCode(category, eventDate);
+      const existing = await this.eventRepository.findByEventCode(candidate);
+      if (!existing) {
+        return candidate;
+      }
+    }
+
+    throw new AppError(
+      'Unable to generate a unique event code. Please try again.',
+      500,
+      'CODE_GENERATION_FAILED'
+    );
   }
 
   private normalizeEventCode(eventCode: string): string {

@@ -7,7 +7,8 @@ describe('codeGenerator (unit)', () => {
       const code = generateEventCode('concert', date);
 
       expect(code).toMatch(/^CON-2027-[A-Z2-9]{6}$/);
-      expect(code).not.toMatch(/[01IO]/);
+      const suffix = code.split('-')[2];
+      expect(suffix).not.toMatch(/[01IO]/);
     });
 
     it('falls back to EVT prefix when category has fewer than 2 letters', () => {

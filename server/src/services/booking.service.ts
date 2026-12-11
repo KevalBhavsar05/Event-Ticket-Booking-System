@@ -1,11 +1,14 @@
-import { BadRequestError, ForbiddenError, NotFoundError } from '../errors/AppError';
+import { AppError, BadRequestError, ForbiddenError, NotFoundError } from '../errors/AppError';
 import {
   BookingWithEventRecord,
   IBookingRepository,
 } from '../repositories/booking.repository';
 import { IEventRepository } from '../repositories/event.repository';
+import { generateBookingCode } from '../utils/codeGenerator';
 
 export type BookingDto = BookingWithEventRecord;
+
+const MAX_CODE_GENERATION_ATTEMPTS = 10;
 
 /**
  * Handles ticket booking business rules:
@@ -47,8 +50,10 @@ export class BookingService {
     }
 
     const totalPrice = this.calculateTotalPrice(event.ticketPrice, tickets);
+    const bookingCode = await this.generateUniqueBookingCode();
 
     return this.bookingRepository.bookTicketsAtomically({
+      bookingCode,
       userId,
       eventId,
       tickets,
@@ -89,6 +94,22 @@ export class BookingService {
       eventId: booking.eventId,
       tickets: booking.tickets,
     });
+  }
+
+  private async generateUniqueBookingCode(): Promise<string> {
+    for (let attempt = 0; attempt < MAX_CODE_GENERATION_ATTEMPTS; attempt += 1) {
+      const candidate = generateBookingCode();
+      const existing = await this.bookingRepository.findByBookingCode(candidate);
+      if (!existing) {
+        return candidate;
+      }
+    }
+
+    throw new AppError(
+      'Unable to generate a unique booking code. Please try again.',
+      500,
+      'CODE_GENERATION_FAILED'
+    );
   }
 
   private calculateTotalPrice(ticketPrice: number, tickets: number): number {
