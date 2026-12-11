@@ -21,3 +21,7 @@ Note:
 - Also want to maintain deliverables..
 So I will start building it from backend first. And will do backend setup first.
 Keep prompt folder/file uptodate(Only prompts i give you have to be there).
+
+## Prompt 2
+
+Now setup db config and initialize folder structure of backend
