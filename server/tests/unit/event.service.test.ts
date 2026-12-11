@@ -25,6 +25,7 @@ describe('EventService (unit)', () => {
       findByEventCode: jest.fn(),
       findById: jest.fn(),
       findUpcoming: jest.fn(),
+      search: jest.fn(),
       create: jest.fn(),
     };
 
@@ -100,6 +101,44 @@ describe('EventService (unit)', () => {
       expect(events).toHaveLength(1);
       expect(events[0].eventCode).toBe('CONC-2027');
       expect(events[0].ticketPrice).toBe(99.5);
+    });
+  });
+
+  describe('searchEvents', () => {
+    it('forwards normalized search filters and reference timestamp to repository', async () => {
+      const referenceNow = new Date('2026-12-11T07:30:00.000Z');
+      const startDate = new Date('2027-06-01T00:00:00.000Z');
+      const endDate = new Date('2027-06-30T23:59:59.999Z');
+
+      eventRepository.search.mockResolvedValue([createdRecord]);
+
+      const events = await eventService.searchEvents(
+        {
+          name: '  Rock ',
+          venue: ' Madison ',
+          category: ' concert ',
+          startDate,
+          endDate,
+          minPrice: 50,
+          maxPrice: 150,
+        },
+        referenceNow
+      );
+
+      expect(eventRepository.search).toHaveBeenCalledWith(
+        {
+          name: 'Rock',
+          venue: 'Madison',
+          category: 'concert',
+          startDate,
+          endDate,
+          minPrice: 50,
+          maxPrice: 150,
+        },
+        referenceNow
+      );
+      expect(events).toHaveLength(1);
+      expect(events[0].id).toBe(createdRecord.id);
     });
   });
 });

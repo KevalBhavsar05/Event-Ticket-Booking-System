@@ -55,3 +55,7 @@ commit current changes
 ## Prompt 9
 
 Build API ENDPOINT: POST /api/events, GET /api/events
+
+## Prompt 10
+
+Now build GET /api/events/search Api End Point
