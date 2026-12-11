@@ -7,15 +7,16 @@ import {
   Sparkles,
   Ticket,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookTicketsDialog } from '@/components/events/BookTicketsDialog';
 import { EventCard } from '@/components/events/EventCard';
 import { EventFiltersBar, hasActiveFilters } from '@/components/events/EventFiltersBar';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { sortEvents } from '@/lib/eventFilters';
 import { eventsService } from '@/services/api.services';
-import { EventItem, EventSearchParams } from '@/types/api';
+import { EventItem, EventSearchParams, EventSortBy } from '@/types/api';
 
 const EMPTY_FILTERS: EventSearchParams = {
   name: '',
@@ -30,20 +31,24 @@ const EMPTY_FILTERS: EventSearchParams = {
 export function EventsPage() {
   const { user, isAdmin } = useAuth();
   const [appliedFilters, setAppliedFilters] = useState<EventSearchParams>(EMPTY_FILTERS);
+  const [sortBy, setSortBy] = useState<EventSortBy>('recently_added');
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const isSearching = hasActiveFilters(appliedFilters);
 
   const eventsQuery = useQuery({
-    queryKey: ['events', isSearching ? 'search' : 'upcoming', appliedFilters],
+    queryKey: isSearching
+      ? ['events', 'search', appliedFilters, sortBy]
+      : ['events', 'upcoming'],
     queryFn: () =>
       isSearching
-        ? eventsService.search(appliedFilters)
+        ? eventsService.search({ ...appliedFilters, sortBy })
         : eventsService.listUpcoming(),
   });
 
-  const events = eventsQuery.data?.events ?? [];
+  const rawEvents = eventsQuery.data?.events ?? [];
+  const events = useMemo(() => sortEvents(rawEvents, sortBy), [rawEvents, sortBy]);
   const totalSeats = events.reduce((acc, item) => acc + item.seatsAvailable, 0);
 
   const handleBookClick = (event: EventItem) => {
@@ -53,6 +58,7 @@ export function EventsPage() {
 
   const handleResetFilters = () => {
     setAppliedFilters(EMPTY_FILTERS);
+    setSortBy('recently_added');
   };
 
   return (
@@ -110,6 +116,8 @@ export function EventsPage() {
       {/* Multi-Criteria Search & Filter Bar */}
       <EventFiltersBar
         appliedFilters={appliedFilters}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
         onApply={setAppliedFilters}
         onReset={handleResetFilters}
       />

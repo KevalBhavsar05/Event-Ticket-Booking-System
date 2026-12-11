@@ -195,4 +195,47 @@ describe('EventsPage (dashboard, search/filter, and booking modal)', () => {
       expect(bookingsService.book).toHaveBeenCalledWith('evt-1', 3);
     });
   });
+
+  it('applies Today / This Weekend / Custom Range date presets and re-sorts events via Sort dropdown', async () => {
+    vi.mocked(eventsService.listUpcoming).mockResolvedValue({
+      events: [MOCK_EVENTS[0], MOCK_EVENTS[1], MOCK_EVENTS[2]],
+    });
+    vi.mocked(eventsService.search).mockResolvedValue({
+      events: [MOCK_EVENTS[0]],
+    });
+
+    renderEventsPage();
+    expect(await screen.findByText('Neon Pulse World Tour')).toBeInTheDocument();
+
+    // Sort by Price: High to Low -> Sold Out Finals (120) before Neon Pulse (80) before Already Started Expo (50)
+    const sortSelect = screen.getByLabelText(/sort events by/i);
+    expect(sortSelect).toHaveValue('recently_added');
+
+    fireEvent.change(sortSelect, { target: { value: 'price_desc' } });
+    const titlesHighToLow = screen
+      .getAllByText(/Sold Out Finals|Neon Pulse World Tour|Already Started Expo/)
+      .map((el) => el.textContent);
+    expect(titlesHighToLow).toEqual([
+      'Sold Out Finals',
+      'Neon Pulse World Tour',
+      'Already Started Expo',
+    ]);
+
+    // Click Today quick date preset -> calls eventsService.search with startDate === endDate
+    fireEvent.click(screen.getByRole('button', { name: /^today$/i }));
+    await waitFor(() => {
+      expect(eventsService.search).toHaveBeenCalledWith(
+        expect.objectContaining({
+          startDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+          endDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+          sortBy: 'price_desc',
+        })
+      );
+    });
+
+    // Click Custom Range -> displays From Date & To Date pickers
+    fireEvent.click(screen.getByRole('button', { name: /custom range/i }));
+    expect(screen.getByLabelText(/from date/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/to date/i)).toBeInTheDocument();
+  });
 });

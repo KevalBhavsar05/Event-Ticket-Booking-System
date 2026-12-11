@@ -109,6 +109,14 @@ export interface AdminEventBookingsResponse {
   bookings: AdminBookingDetail[];
 }
 
+export type EventSortBy =
+  | 'recently_added'
+  | 'date_asc'
+  | 'date_desc'
+  | 'price_asc'
+  | 'price_desc'
+  | 'name_asc';
+
 export interface EventSearchParams {
   name?: string;
   venue?: string;
@@ -117,6 +125,7 @@ export interface EventSearchParams {
   endDate?: string;
   minPrice?: string;
   maxPrice?: string;
+  sortBy?: EventSortBy;
 }
 
 export interface CreateEventPayload {
