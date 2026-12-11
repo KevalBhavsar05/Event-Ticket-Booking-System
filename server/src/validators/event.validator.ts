@@ -28,6 +28,28 @@ export const eventVenueField = z
   .min(2, 'Venue must be at least 2 characters long')
   .max(200, 'Venue must be at most 200 characters long');
 
+export const eventVenueLinkField = z.preprocess(
+  (value) => {
+    if (value === undefined) return undefined;
+    if (value === null) return null;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      return trimmed.length === 0 ? null : trimmed;
+    }
+    return value;
+  },
+  z
+    .string({ invalid_type_error: 'Venue link must be a valid URL' })
+    .max(500, 'Venue link must be at most 500 characters long')
+    .url('Venue link must be a valid URL')
+    .refine(
+      (url) => /^https?:\/\//i.test(url),
+      'Venue link must start with http:// or https://'
+    )
+    .nullable()
+    .optional()
+);
+
 export const eventCategoryField = z
   .string({ required_error: 'Category is required' })
   .trim()
@@ -58,6 +80,7 @@ export const createEventSchema = z.object({
   eventCode: z.preprocess(emptyToUndefined, eventCodeField.optional()),
   name: eventNameField,
   venue: eventVenueField,
+  venueLink: eventVenueLinkField,
   category: eventCategoryField,
   eventDate: eventDateField,
   ticketPrice: ticketPriceField,
@@ -75,6 +98,7 @@ export const updateEventSchema = z
     eventCode: eventCodeField.optional(),
     name: eventNameField.optional(),
     venue: eventVenueField.optional(),
+    venueLink: eventVenueLinkField,
     category: eventCategoryField.optional(),
     eventDate: eventDateField.optional(),
     ticketPrice: ticketPriceField.optional(),

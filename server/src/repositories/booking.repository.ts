@@ -70,6 +70,7 @@ function mapPrismaBookingWithEvent(
       eventCode: record.event.eventCode,
       name: record.event.name,
       venue: record.event.venue,
+      venueLink: record.event.venueLink ?? null,
       category: record.event.category,
       eventDate: record.event.eventDate,
       ticketPrice: Number(record.event.ticketPrice),

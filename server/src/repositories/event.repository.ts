@@ -6,6 +6,7 @@ export interface EventRecord {
   eventCode: string;
   name: string;
   venue: string;
+  venueLink: string | null;
   category: string;
   eventDate: Date;
   ticketPrice: number;
@@ -18,6 +19,7 @@ export interface CreateEventData {
   eventCode: string;
   name: string;
   venue: string;
+  venueLink?: string | null;
   category: string;
   eventDate: Date;
   ticketPrice: number;
@@ -56,6 +58,7 @@ function mapPrismaEvent(record: PrismaEvent): EventRecord {
     eventCode: record.eventCode,
     name: record.name,
     venue: record.venue,
+    venueLink: record.venueLink ?? null,
     category: record.category,
     eventDate: record.eventDate,
     ticketPrice: Number(record.ticketPrice),

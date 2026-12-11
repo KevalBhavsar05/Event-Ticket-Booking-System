@@ -35,6 +35,7 @@ export class EventService {
       eventCode: resolvedCode,
       name: input.name.trim(),
       venue: input.venue.trim(),
+      venueLink: this.normalizeVenueLink(input.venueLink),
       category: trimmedCategory,
       eventDate: input.eventDate,
       ticketPrice: input.ticketPrice,
@@ -120,6 +121,9 @@ export class EventService {
       ...(normalizedCode !== undefined ? { eventCode: normalizedCode } : {}),
       ...(input.name !== undefined ? { name: input.name.trim() } : {}),
       ...(input.venue !== undefined ? { venue: input.venue.trim() } : {}),
+      ...(input.venueLink !== undefined
+        ? { venueLink: this.normalizeVenueLink(input.venueLink) }
+        : {}),
       ...(input.category !== undefined ? { category: input.category.trim() } : {}),
       ...(input.eventDate !== undefined ? { eventDate: input.eventDate } : {}),
       ...(input.ticketPrice !== undefined ? { ticketPrice: input.ticketPrice } : {}),
@@ -152,6 +156,14 @@ export class EventService {
       500,
       'CODE_GENERATION_FAILED'
     );
+  }
+
+  private normalizeVenueLink(venueLink?: string | null): string | null {
+    if (venueLink === undefined || venueLink === null) {
+      return null;
+    }
+    const trimmed = venueLink.trim();
+    return trimmed.length > 0 ? trimmed : null;
   }
 
   private normalizeEventCode(eventCode: string): string {
