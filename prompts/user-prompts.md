@@ -279,3 +279,7 @@ logo in navbar is not getting rendered in production
 ## Prompt 55
 
 add Live project url: https://event-ticket-booking-system-gilt.vercel.app
+
+## Prompt 56
+
+export full conversation history.

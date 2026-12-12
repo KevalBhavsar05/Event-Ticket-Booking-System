@@ -203,5 +203,9 @@ npm run build
 - **Admin Panel UI:** Used Antigravity to build `AdminEventsPage` with booking & event metrics KPIs (`Total Bookings`, `Cancelled Bookings`, `Completed Events`, `Confirmed Revenue`), Event-Wise Bookings breakdown, dedicated `AdminEventBookingsPage` (`/admin/events/:id/bookings`), `EventFormDialog` (auto-generated unique `eventCode`, optional Google Maps `venueLink`, future-only date picker), `AddSeatsDialog`, `DeleteEventDialog` (soft-delete cancellation preserving bookings for refunds), and Vitest component tests.
 - **Email & UX Enhancements (TDD):** Used Antigravity to build dual-mode Nodemailer configuration (`test` + `smtp`), OTP-based Forgot/Reset Password flow, automated Booking Confirmation & Cancellation emails, INR (₹) currency formatting, global light grid with hover spotlight, quick Date filter presets (`Today`, `Tomorrow`, `This Weekend`, `Custom Range`), and 6-mode event sorting.
 
+### AI Prompt Logs & Full Transcript
+- **User Prompts Log:** [prompts/user-prompts.md](prompts/user-prompts.md) — Chronological record of all user prompts given during development.
+- **Full Conversation Transcript:** [prompts/conversation-transcript.md](prompts/conversation-transcript.md) — Complete unedited Antigravity conversation history (all user prompts & assistant responses, with credentials and local OS paths redacted).
+
 ### Reflection on Workflow Impact
 - AI accelerated boilerplate setup (TypeScript, Jest, Prisma, and Express middleware configuration) while letting me focus on strict Red-Green-Refactor TDD cycles, business rules, and clean architecture boundaries. Every generated piece is verified through automated tests and reviewed carefully before committing.
