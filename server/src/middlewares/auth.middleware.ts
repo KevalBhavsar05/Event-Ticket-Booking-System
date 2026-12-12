@@ -21,9 +21,7 @@ function extractBearerToken(authorizationHeader?: string): string | null {
  * Factory creating JWT authentication middleware with injectable ITokenService.
  * Verifies the Bearer token and attaches the decoded user payload to req.user.
  */
-export function createAuthenticateMiddleware(
-  tokenService: ITokenService = new JwtTokenService()
-) {
+export function createAuthenticateMiddleware(tokenService: ITokenService = new JwtTokenService()) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const token = extractBearerToken(req.headers.authorization);
     if (!token) {

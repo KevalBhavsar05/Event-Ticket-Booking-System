@@ -47,12 +47,7 @@ describe('AuthService (unit)', () => {
       verifyConnection: jest.fn(),
     };
 
-    authService = new AuthService(
-      userRepository,
-      passwordService,
-      tokenService,
-      mailService
-    );
+    authService = new AuthService(userRepository, passwordService, tokenService, mailService);
   });
 
   it('registers a new user, hashes password, signs JWT, and omits passwordHash', async () => {
@@ -120,7 +115,10 @@ describe('AuthService (unit)', () => {
       });
 
       expect(userRepository.findByEmail).toHaveBeenCalledWith('alice@example.com');
-      expect(passwordService.compare).toHaveBeenCalledWith('Password123!', createdUser.passwordHash);
+      expect(passwordService.compare).toHaveBeenCalledWith(
+        'Password123!',
+        createdUser.passwordHash
+      );
       expect(tokenService.sign).toHaveBeenCalledWith({
         userId: createdUser.id,
         email: createdUser.email,
@@ -188,9 +186,7 @@ describe('AuthService (unit)', () => {
     it('throws UnauthorizedError when user does not exist', async () => {
       userRepository.findById.mockResolvedValue(null);
 
-      await expect(authService.getCurrentUser('missing-id')).rejects.toThrow(
-        UnauthorizedError
-      );
+      await expect(authService.getCurrentUser('missing-id')).rejects.toThrow(UnauthorizedError);
     });
   });
 

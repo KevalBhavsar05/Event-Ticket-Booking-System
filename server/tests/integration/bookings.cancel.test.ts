@@ -28,19 +28,23 @@ describe('POST /api/bookings/:id/cancel (integration)', () => {
       where: { email: { endsWith: emailDomain } },
     });
 
-    const ownerRes = await request(app).post('/api/auth/register').send({
-      name: 'Booking Owner',
-      email: `owner${emailDomain}`,
-      password: 'Password123',
-    });
+    const ownerRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Booking Owner',
+        email: `owner${emailDomain}`,
+        password: 'Password123',
+      });
     ownerId = ownerRes.body.user.id;
     ownerToken = ownerRes.body.token;
 
-    const otherRes = await request(app).post('/api/auth/register').send({
-      name: 'Other User',
-      email: `other${emailDomain}`,
-      password: 'Password123',
-    });
+    const otherRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Other User',
+        email: `other${emailDomain}`,
+        password: 'Password123',
+      });
     otherUserToken = otherRes.body.token;
 
     adminToken = tokenService.sign({

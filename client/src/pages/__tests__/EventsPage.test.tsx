@@ -108,10 +108,7 @@ describe('EventsPage (dashboard, search/filter, and booking modal)', () => {
 
     expect(await screen.findByText('Neon Pulse World Tour')).toBeInTheDocument();
     const venueAnchor = screen.getByRole('link', { name: /madison square arena/i });
-    expect(venueAnchor).toHaveAttribute(
-      'href',
-      'https://maps.google.com/?q=Madison+Square+Arena'
-    );
+    expect(venueAnchor).toHaveAttribute('href', 'https://maps.google.com/?q=Madison+Square+Arena');
     expect(venueAnchor).toHaveAttribute('target', '_blank');
     expect(screen.getByText('Sold Out Finals')).toBeInTheDocument();
     expect(screen.getByText('Already Started Expo')).toBeInTheDocument();

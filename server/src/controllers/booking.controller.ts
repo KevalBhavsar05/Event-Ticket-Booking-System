@@ -1,10 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { UnauthorizedError } from '../errors/AppError';
 import { BookingService } from '../services/booking.service';
-import {
-  BookingIdParams,
-  BookTicketsRequestBody,
-} from '../validators/booking.validator';
+import { BookingIdParams, BookTicketsRequestBody } from '../validators/booking.validator';
 import { EventIdParams } from '../validators/event.validator';
 
 /**
@@ -31,11 +28,7 @@ export class BookingController {
     }
   };
 
-  listMyBookings = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  listMyBookings = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = this.getAuthenticatedUserId(req);
       const bookings = await this.bookingService.getUserBookings(userId);
@@ -59,11 +52,7 @@ export class BookingController {
     }
   };
 
-  getAdminMetrics = async (
-    _req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  getAdminMetrics = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const metrics = await this.bookingService.getAdminBookingMetrics();
       res.status(200).json({ metrics });

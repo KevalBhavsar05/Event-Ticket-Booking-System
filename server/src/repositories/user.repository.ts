@@ -56,10 +56,7 @@ export class PrismaUserRepository implements IUserRepository {
     });
   }
 
-  async updatePasswordAndClearOtp(
-    id: string,
-    passwordHash: string
-  ): Promise<UserRecord> {
+  async updatePasswordAndClearOtp(id: string, passwordHash: string): Promise<UserRecord> {
     return this.db.user.update({
       where: { id },
       data: {

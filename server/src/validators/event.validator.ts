@@ -43,10 +43,7 @@ export const eventVenueLinkField = z.preprocess(
     .string({ invalid_type_error: 'Venue link must be a valid URL' })
     .max(500, 'Venue link must be at most 500 characters long')
     .url('Venue link must be a valid URL')
-    .refine(
-      (url) => /^https?:\/\//i.test(url),
-      'Venue link must start with http:// or https://'
-    )
+    .refine((url) => /^https?:\/\//i.test(url), 'Venue link must start with http:// or https://')
     .nullable()
     .optional()
 );
@@ -132,23 +129,36 @@ const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 const optionalTrimmedString = z.preprocess(emptyToUndefined, z.string().optional());
 
-const optionalNonNegativeNumber = z.preprocess((value) => {
-  const normalized = emptyToUndefined(value);
-  return normalized === undefined ? undefined : Number(normalized);
-}, z.number({ invalid_type_error: 'Price filter must be a valid number' }).finite().min(0, 'Price filter cannot be negative').optional());
+const optionalNonNegativeNumber = z.preprocess(
+  (value) => {
+    const normalized = emptyToUndefined(value);
+    return normalized === undefined ? undefined : Number(normalized);
+  },
+  z
+    .number({ invalid_type_error: 'Price filter must be a valid number' })
+    .finite()
+    .min(0, 'Price filter cannot be negative')
+    .optional()
+);
 
 function optionalDateQuery(endOfDay = false) {
-  return z.preprocess((value) => {
-    const normalized = emptyToUndefined(value);
-    if (normalized === undefined) return undefined;
-    if (typeof normalized === 'string') {
-      if (endOfDay && DATE_ONLY_REGEX.test(normalized)) {
-        return new Date(`${normalized}T23:59:59.999Z`);
+  return z.preprocess(
+    (value) => {
+      const normalized = emptyToUndefined(value);
+      if (normalized === undefined) return undefined;
+      if (typeof normalized === 'string') {
+        if (endOfDay && DATE_ONLY_REGEX.test(normalized)) {
+          return new Date(`${normalized}T23:59:59.999Z`);
+        }
+        return new Date(normalized);
       }
-      return new Date(normalized);
-    }
-    return normalized;
-  }, z.date({ invalid_type_error: 'Invalid date filter' }).refine((date) => !Number.isNaN(date.getTime()), 'Invalid date filter').optional());
+      return normalized;
+    },
+    z
+      .date({ invalid_type_error: 'Invalid date filter' })
+      .refine((date) => !Number.isNaN(date.getTime()), 'Invalid date filter')
+      .optional()
+  );
 }
 
 export const searchEventsQuerySchema = z

@@ -44,8 +44,7 @@ export function AddSeatsDialog({ event, open, onOpenChange }: AddSeatsDialogProp
   }, [open, event?.id]);
 
   const addSeatsMutation = useMutation({
-    mutationFn: ({ id, seats }: { id: string; seats: number }) =>
-      eventsService.addSeats(id, seats),
+    mutationFn: ({ id, seats }: { id: string; seats: number }) => eventsService.addSeats(id, seats),
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['admin'] });
@@ -93,9 +92,7 @@ export function AddSeatsDialog({ event, open, onOpenChange }: AddSeatsDialogProp
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader className="border-b border-border pb-3">
-            <DialogTitle className="font-display text-lg font-bold">
-              Add Seats to Event
-            </DialogTitle>
+            <DialogTitle className="font-display text-lg font-bold">Add Seats to Event</DialogTitle>
             <DialogDescription>
               Increase available capacity for{' '}
               <strong className="text-foreground">{event.name}</strong> ({event.eventCode}).
@@ -195,9 +192,7 @@ export function AddSeatsDialog({ event, open, onOpenChange }: AddSeatsDialogProp
                 </span>
               </div>
               <div className="flex items-center justify-between border-t border-border/70 pt-2">
-                <span className="text-muted-foreground">
-                  Adding +{pendingSeats} seat(s)
-                </span>
+                <span className="text-muted-foreground">Adding +{pendingSeats} seat(s)</span>
                 <span className="font-display font-bold text-foreground">
                   {event.seatsAvailable} → {event.seatsAvailable + pendingSeats} seats
                 </span>

@@ -134,9 +134,7 @@ describe('AdminEventsPage (TanStack Table + Add/Edit/Delete/Add-Seats modals)', 
 
     fireEvent.click(screen.getByRole('button', { name: /add event/i }));
     expect(await screen.findByText(/add new event/i)).toBeInTheDocument();
-    expect(screen.getByTestId('event-code-auto')).toHaveTextContent(
-      /auto-generated \(unique\)/i
-    );
+    expect(screen.getByTestId('event-code-auto')).toHaveTextContent(/auto-generated \(unique\)/i);
 
     fireEvent.change(screen.getByLabelText(/category/i), {
       target: { value: 'theatre' },

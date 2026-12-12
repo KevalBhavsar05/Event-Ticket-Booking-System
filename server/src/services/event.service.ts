@@ -47,10 +47,7 @@ export class EventService {
     return this.eventRepository.findUpcoming(now);
   }
 
-  async searchEvents(
-    filters: EventSearchFilters,
-    now: Date = new Date()
-  ): Promise<EventDto[]> {
+  async searchEvents(filters: EventSearchFilters, now: Date = new Date()): Promise<EventDto[]> {
     const normalizedFilters: EventSearchFilters = {
       ...(filters.name?.trim() ? { name: filters.name.trim() } : {}),
       ...(filters.venue?.trim() ? { venue: filters.venue.trim() } : {}),
@@ -125,10 +122,7 @@ export class EventService {
     return existing;
   }
 
-  private buildUpdatePayload(
-    input: UpdateEventInput,
-    normalizedCode?: string
-  ): UpdateEventData {
+  private buildUpdatePayload(input: UpdateEventInput, normalizedCode?: string): UpdateEventData {
     return {
       ...(normalizedCode !== undefined ? { eventCode: normalizedCode } : {}),
       ...(input.name !== undefined ? { name: input.name.trim() } : {}),
@@ -139,9 +133,7 @@ export class EventService {
       ...(input.category !== undefined ? { category: input.category.trim() } : {}),
       ...(input.eventDate !== undefined ? { eventDate: input.eventDate } : {}),
       ...(input.ticketPrice !== undefined ? { ticketPrice: input.ticketPrice } : {}),
-      ...(input.seatsAvailable !== undefined
-        ? { seatsAvailable: input.seatsAvailable }
-        : {}),
+      ...(input.seatsAvailable !== undefined ? { seatsAvailable: input.seatsAvailable } : {}),
     };
   }
 
@@ -151,10 +143,7 @@ export class EventService {
     return normalizedCode;
   }
 
-  private async generateUniqueEventCode(
-    category: string,
-    eventDate: Date
-  ): Promise<string> {
+  private async generateUniqueEventCode(category: string, eventDate: Date): Promise<string> {
     for (let attempt = 0; attempt < MAX_CODE_GENERATION_ATTEMPTS; attempt += 1) {
       const candidate = generateEventCode(category, eventDate);
       const existing = await this.eventRepository.findByEventCode(candidate);

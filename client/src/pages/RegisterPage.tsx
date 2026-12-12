@@ -34,9 +34,9 @@ export function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
-  const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<keyof RegisterFormValues, string>>
-  >({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof RegisterFormValues, string>>>(
+    {}
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -135,9 +135,7 @@ export function RegisterPage() {
                 value={values.name}
                 onChange={(e) => updateField('name', e.target.value)}
               />
-              {fieldErrors.name && (
-                <p className="text-xs text-destructive">{fieldErrors.name}</p>
-              )}
+              {fieldErrors.name && <p className="text-xs text-destructive">{fieldErrors.name}</p>}
             </div>
 
             <div className="space-y-1.5">
@@ -153,9 +151,7 @@ export function RegisterPage() {
                 value={values.email}
                 onChange={(e) => updateField('email', e.target.value)}
               />
-              {fieldErrors.email && (
-                <p className="text-xs text-destructive">{fieldErrors.email}</p>
-              )}
+              {fieldErrors.email && <p className="text-xs text-destructive">{fieldErrors.email}</p>}
             </div>
 
             <div className="space-y-1.5">

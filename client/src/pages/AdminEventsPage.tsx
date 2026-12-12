@@ -52,9 +52,12 @@ export function AdminEventsPage() {
     queryFn: () => bookingsService.getAdminMetrics(),
   });
 
-  const events = eventsQuery.data?.events ?? [];
+  const events = useMemo(() => eventsQuery.data?.events ?? [], [eventsQuery.data?.events]);
   const metrics = metricsQuery.data?.metrics;
-  const eventWiseBookings = metrics?.eventWiseBookings ?? [];
+  const eventWiseBookings = useMemo(
+    () => metrics?.eventWiseBookings ?? [],
+    [metrics?.eventWiseBookings]
+  );
 
   const filteredEvents = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
@@ -133,8 +136,8 @@ export function AdminEventsPage() {
               Event &amp; Booking Management
             </h1>
             <p className="max-w-xl text-sm text-background/70">
-              Monitor live booking metrics, inspect event-wise reservation breakdowns, publish
-              new events, update pricing, and manage seat inventory.
+              Monitor live booking metrics, inspect event-wise reservation breakdowns, publish new
+              events, update pricing, and manage seat inventory.
             </p>
           </div>
 
@@ -144,9 +147,7 @@ export function AdminEventsPage() {
               <p className="font-display text-xl font-bold text-primary">{events.length}</p>
             </div>
             <div className="border border-background/15 bg-background/5 px-4 py-2.5">
-              <p className="text-[10px] tracking-wider text-background/60 uppercase">
-                Open Seats
-              </p>
+              <p className="text-[10px] tracking-wider text-background/60 uppercase">Open Seats</p>
               <p className="font-display text-xl font-bold text-background">{totalSeats}</p>
             </div>
             <div className="border border-background/15 bg-background/5 px-4 py-2.5">
@@ -162,7 +163,10 @@ export function AdminEventsPage() {
       </section>
 
       {/* Booking & Event Metrics Cards */}
-      <section aria-label="Booking metrics overview" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section
+        aria-label="Booking metrics overview"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <Card className="border border-border py-4">
           <CardContent className="flex items-start justify-between gap-3">
             <div className="space-y-1">
@@ -197,9 +201,7 @@ export function AdminEventsPage() {
               >
                 {metricsQuery.isLoading ? '—' : (metrics?.cancelledBookings ?? 0)}
               </p>
-              <p className="text-[11px] text-muted-foreground">
-                Seats automatically restored
-              </p>
+              <p className="text-[11px] text-muted-foreground">Seats automatically restored</p>
             </div>
             <XCircle className="h-5 w-5 text-destructive" />
           </CardContent>

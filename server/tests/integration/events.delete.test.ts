@@ -61,11 +61,13 @@ describe('DELETE /api/events/:id (integration)', () => {
 
   it('marks event as deleted (soft delete), preserves existing bookings for refunds, and blocks new bookings', async () => {
     // Register a customer and book 2 tickets before organizer cancels the event
-    const registerRes = await request(app).post('/api/auth/register').send({
-      name: 'Refund Customer',
-      email: `buyer${emailDomain}`,
-      password: 'Password123',
-    });
+    const registerRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Refund Customer',
+        email: `buyer${emailDomain}`,
+        password: 'Password123',
+      });
     const buyerToken = registerRes.body.token;
 
     const bookRes = await request(app)

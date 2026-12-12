@@ -1,11 +1,4 @@
-import {
-  ArrowUpDown,
-  Calendar,
-  Filter,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { ArrowUpDown, Calendar, Filter, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -301,9 +294,7 @@ export function EventFiltersBar({
                     type="date"
                     className="h-9 text-xs"
                     value={draft.startDate ?? ''}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, startDate: e.target.value }))
-                    }
+                    onChange={(e) => setDraft((prev) => ({ ...prev, startDate: e.target.value }))}
                   />
                 </div>
 
@@ -314,9 +305,7 @@ export function EventFiltersBar({
                     type="date"
                     className="h-9 text-xs"
                     value={draft.endDate ?? ''}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, endDate: e.target.value }))
-                    }
+                    onChange={(e) => setDraft((prev) => ({ ...prev, endDate: e.target.value }))}
                   />
                 </div>
               </>
@@ -334,9 +323,7 @@ export function EventFiltersBar({
                     placeholder="0.00"
                     className="h-9 text-xs"
                     value={draft.minPrice ?? ''}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, minPrice: e.target.value }))
-                    }
+                    onChange={(e) => setDraft((prev) => ({ ...prev, minPrice: e.target.value }))}
                   />
                 </div>
 
@@ -350,9 +337,7 @@ export function EventFiltersBar({
                     placeholder="5000.00"
                     className="h-9 text-xs"
                     value={draft.maxPrice ?? ''}
-                    onChange={(e) =>
-                      setDraft((prev) => ({ ...prev, maxPrice: e.target.value }))
-                    }
+                    onChange={(e) => setDraft((prev) => ({ ...prev, maxPrice: e.target.value }))}
                   />
                 </div>
               </>

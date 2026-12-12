@@ -17,18 +17,15 @@ export const eventFormSchema = z.object({
     .string()
     .trim()
     .max(500, 'Venue link must be at most 500 characters')
-    .refine(
-      (value) => {
-        if (!value) return true;
-        try {
-          const parsed = new URL(value);
-          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-        } catch {
-          return false;
-        }
-      },
-      'Venue link must be a valid http:// or https:// URL'
-    )
+    .refine((value) => {
+      if (!value) return true;
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }, 'Venue link must be a valid http:// or https:// URL')
     .transform((value) => (value.length > 0 ? value : null)),
   category: z
     .string()

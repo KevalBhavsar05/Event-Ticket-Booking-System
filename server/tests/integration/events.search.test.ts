@@ -100,10 +100,7 @@ describe('GET /api/events/search (integration)', () => {
 
     expect(response.status).toBe(200);
     const matched = filterSeeded(response.body.events);
-    expect(matched.map((e) => e.eventCode)).toEqual([
-      `${codePrefix}ROCK`,
-      `${codePrefix}CONF`,
-    ]);
+    expect(matched.map((e) => e.eventCode)).toEqual([`${codePrefix}ROCK`, `${codePrefix}CONF`]);
   });
 
   it('searches events by category (case-insensitive)', async () => {
@@ -114,10 +111,7 @@ describe('GET /api/events/search (integration)', () => {
 
     expect(response.status).toBe(200);
     const matched = filterSeeded(response.body.events);
-    expect(matched.map((e) => e.eventCode)).toEqual([
-      `${codePrefix}ROCK`,
-      `${codePrefix}JAZZ`,
-    ]);
+    expect(matched.map((e) => e.eventCode)).toEqual([`${codePrefix}ROCK`, `${codePrefix}JAZZ`]);
   });
 
   it('searches events by date range (including date-only YYYY-MM-DD endDate)', async () => {
@@ -131,10 +125,7 @@ describe('GET /api/events/search (integration)', () => {
 
     expect(response.status).toBe(200);
     const matched = filterSeeded(response.body.events);
-    expect(matched.map((e) => e.eventCode)).toEqual([
-      `${codePrefix}JAZZ`,
-      `${codePrefix}CONF`,
-    ]);
+    expect(matched.map((e) => e.eventCode)).toEqual([`${codePrefix}JAZZ`, `${codePrefix}CONF`]);
   });
 
   it('searches events by price range (minPrice and maxPrice)', async () => {
@@ -148,10 +139,7 @@ describe('GET /api/events/search (integration)', () => {
 
     expect(response.status).toBe(200);
     const matched = filterSeeded(response.body.events);
-    expect(matched.map((e) => e.eventCode)).toEqual([
-      `${codePrefix}ROCK`,
-      `${codePrefix}SPORT`,
-    ]);
+    expect(matched.map((e) => e.eventCode)).toEqual([`${codePrefix}ROCK`, `${codePrefix}SPORT`]);
   });
 
   it('combines multiple filters (category + venue + price range) and ignores blank params', async () => {

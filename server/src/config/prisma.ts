@@ -32,9 +32,7 @@ function buildDatabaseUrl(rawUrl: string): string {
 }
 
 const rawDatabaseUrl =
-  env.NODE_ENV === 'test' && env.TEST_DATABASE_URL
-    ? env.TEST_DATABASE_URL
-    : env.DATABASE_URL;
+  env.NODE_ENV === 'test' && env.TEST_DATABASE_URL ? env.TEST_DATABASE_URL : env.DATABASE_URL;
 
 export const prisma: PrismaClient =
   globalForPrisma.prisma ??

@@ -1,12 +1,12 @@
-import { CalendarDays, LogOut, ShieldCheck, Ticket } from "lucide-react";
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ConfirmActionDialog } from "@/components/ui/confirm-dialog";
-import { useAuth } from "@/context/AuthContext";
-import { cn } from "@/lib/utils";
+import { CalendarDays, LogOut, ShieldCheck, Ticket } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ConfirmActionDialog } from '@/components/ui/confirm-dialog';
+import { useAuth } from '@/context/AuthContext';
+import { cn } from '@/lib/utils';
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -16,16 +16,16 @@ export function Navbar() {
   const handleConfirmLogout = () => {
     setSignOutConfirmOpen(false);
     logout();
-    toast.success("You have been signed out.");
-    navigate("/login");
+    toast.success('You have been signed out.');
+    navigate('/login');
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors",
+      'inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition-colors',
       isActive
-        ? "border-primary bg-primary/15 text-foreground"
-        : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+        ? 'border-primary bg-primary/15 text-foreground'
+        : 'border-transparent text-muted-foreground hover:bg-muted hover:text-foreground'
     );
 
   return (
@@ -49,10 +49,7 @@ export function Navbar() {
           </Link>
 
           {isAuthenticated && (
-            <nav
-              className="hidden items-center gap-1 md:flex"
-              aria-label="Primary navigation"
-            >
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
               <NavLink to="/" end className={navLinkClass}>
                 <CalendarDays className="h-3.5 w-3.5" />
                 Upcoming Events
@@ -75,22 +72,12 @@ export function Navbar() {
               <>
                 <div className="hidden items-center gap-2.5 text-right sm:flex">
                   <div className="leading-tight">
-                    <p className="text-xs font-semibold text-foreground">
-                      {user.name}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {user.email}
-                    </p>
+                    <p className="text-xs font-semibold text-foreground">{user.name}</p>
+                    <p className="text-[11px] text-muted-foreground">{user.email}</p>
                   </div>
-                  <Badge variant={isAdmin ? "default" : "secondary"}>
-                    {user.role}
-                  </Badge>
+                  <Badge variant={isAdmin ? 'default' : 'secondary'}>{user.role}</Badge>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSignOutConfirmOpen(true)}
-                >
+                <Button variant="outline" size="sm" onClick={() => setSignOutConfirmOpen(true)}>
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Sign Out</span>
                 </Button>
@@ -138,9 +125,9 @@ export function Navbar() {
         title="Sign out of EventPulse?"
         description={
           <>
-            You are currently signed in as{" "}
-            <strong className="text-foreground">{user?.email}</strong>. You will
-            need to sign in again to book or manage tickets.
+            You are currently signed in as{' '}
+            <strong className="text-foreground">{user?.email}</strong>. You will need to sign in
+            again to book or manage tickets.
           </>
         }
         cancelLabel="Stay Signed In"

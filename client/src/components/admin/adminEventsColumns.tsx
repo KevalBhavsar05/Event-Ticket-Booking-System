@@ -84,7 +84,7 @@ export function createAdminEventColumns(
       ),
     },
     // {
-    //   accessorKey: 
+    //   accessorKey:
     // },
     {
       accessorKey: 'seatsAvailable',

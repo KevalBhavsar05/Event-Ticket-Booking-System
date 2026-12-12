@@ -24,18 +24,22 @@ describe('GET /api/bookings/me (integration)', () => {
       where: { email: { endsWith: emailDomain } },
     });
 
-    const aliceRes = await request(app).post('/api/auth/register').send({
-      name: 'Alice Buyer',
-      email: `alice${emailDomain}`,
-      password: 'Password123',
-    });
+    const aliceRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Alice Buyer',
+        email: `alice${emailDomain}`,
+        password: 'Password123',
+      });
     aliceToken = aliceRes.body.token;
 
-    const bobRes = await request(app).post('/api/auth/register').send({
-      name: 'Bob Buyer',
-      email: `bob${emailDomain}`,
-      password: 'Password123',
-    });
+    const bobRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Bob Buyer',
+        email: `bob${emailDomain}`,
+        password: 'Password123',
+      });
     bobToken = bobRes.body.token;
 
     const eventOne = await prisma.event.create({

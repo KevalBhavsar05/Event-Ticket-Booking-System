@@ -30,10 +30,7 @@ function renderForgotFlow(initialPath = '/forgot-password') {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route
-              path="/reset-password"
-              element={<ForgotPasswordPage initialStep="reset" />}
-            />
+            <Route path="/reset-password" element={<ForgotPasswordPage initialStep="reset" />} />
           </Routes>
         </MemoryRouter>
       </AuthProvider>

@@ -56,14 +56,10 @@ export function createEventWiseBookingColumns(): ColumnDef<EventWiseBookingMetri
         const { isDeleted, isCompleted, eventDate } = row.original;
         return (
           <div className="space-y-0.5">
-            <Badge
-              variant={isDeleted ? 'destructive' : isCompleted ? 'secondary' : 'default'}
-            >
+            <Badge variant={isDeleted ? 'destructive' : isCompleted ? 'secondary' : 'default'}>
               {isDeleted ? 'Cancelled' : isCompleted ? 'Completed' : 'Upcoming'}
             </Badge>
-            <p className="text-[11px] text-muted-foreground">
-              {formatEventDate(eventDate)}
-            </p>
+            <p className="text-[11px] text-muted-foreground">{formatEventDate(eventDate)}</p>
           </div>
         );
       },
@@ -82,9 +78,7 @@ export function createEventWiseBookingColumns(): ColumnDef<EventWiseBookingMetri
       header: 'Confirmed',
       cell: ({ row }) => (
         <div className="text-xs">
-          <span className="font-semibold text-foreground">
-            {row.original.confirmedBookings}
-          </span>
+          <span className="font-semibold text-foreground">{row.original.confirmedBookings}</span>
           <span className="ml-1 text-[11px] text-muted-foreground">
             ({row.original.ticketsBooked} tix)
           </span>
@@ -97,9 +91,7 @@ export function createEventWiseBookingColumns(): ColumnDef<EventWiseBookingMetri
       cell: ({ row }) => (
         <span
           className={`text-xs font-semibold ${
-            row.original.cancelledBookings > 0
-              ? 'text-destructive'
-              : 'text-muted-foreground'
+            row.original.cancelledBookings > 0 ? 'text-destructive' : 'text-muted-foreground'
           }`}
         >
           {row.original.cancelledBookings}

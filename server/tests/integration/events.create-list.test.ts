@@ -226,15 +226,17 @@ describe('Events API: POST /api/events & GET /api/events (integration)', () => {
     });
 
     it('returns 401 Unauthorized when Authorization header is missing', async () => {
-      const response = await request(app).post('/api/events').send({
-        eventCode: `${codePrefix}NOAUTH`,
-        name: 'No Auth Event',
-        venue: 'Arena',
-        category: 'theatre',
-        eventDate: new Date(Date.now() + 86400000).toISOString(),
-        ticketPrice: 30,
-        seatsAvailable: 40,
-      });
+      const response = await request(app)
+        .post('/api/events')
+        .send({
+          eventCode: `${codePrefix}NOAUTH`,
+          name: 'No Auth Event',
+          venue: 'Arena',
+          category: 'theatre',
+          eventDate: new Date(Date.now() + 86400000).toISOString(),
+          ticketPrice: 30,
+          seatsAvailable: 40,
+        });
 
       expect(response.status).toBe(401);
       expect(response.body.error.code).toBe('UNAUTHORIZED');

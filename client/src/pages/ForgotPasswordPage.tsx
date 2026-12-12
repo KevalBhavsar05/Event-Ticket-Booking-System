@@ -314,9 +314,7 @@ export function ForgotPasswordPage({ initialStep = 'request' }: ForgotPasswordPa
                     clearFieldError('otp');
                   }}
                 />
-                {fieldErrors.otp && (
-                  <p className="text-xs text-destructive">{fieldErrors.otp}</p>
-                )}
+                {fieldErrors.otp && <p className="text-xs text-destructive">{fieldErrors.otp}</p>}
               </div>
 
               <div className="space-y-1.5">
@@ -403,8 +401,8 @@ export function ForgotPasswordPage({ initialStep = 'request' }: ForgotPasswordPa
         description={
           <>
             This will replace the password for{' '}
-            <strong className="text-foreground">{email.trim().toLowerCase()}</strong> and
-            invalidate this OTP immediately.
+            <strong className="text-foreground">{email.trim().toLowerCase()}</strong> and invalidate
+            this OTP immediately.
           </>
         }
         cancelLabel="Back"

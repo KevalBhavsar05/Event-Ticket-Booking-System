@@ -89,10 +89,7 @@ function mapPrismaEvent(record: PrismaEvent): EventRecord {
  * Translates domain EventSearchFilters into a Prisma EventWhereInput clause.
  * Defaults to upcoming events (eventDate > now) unless an explicit startDate is supplied.
  */
-function buildSearchWhereClause(
-  filters: EventSearchFilters,
-  now: Date
-): Prisma.EventWhereInput {
+function buildSearchWhereClause(filters: EventSearchFilters, now: Date): Prisma.EventWhereInput {
   const where: Prisma.EventWhereInput = {};
 
   if (filters.name) {
@@ -122,9 +119,7 @@ function buildSearchWhereClause(
   return where;
 }
 
-function buildSearchOrderBy(
-  sortBy?: EventSortBy
-): Prisma.EventOrderByWithRelationInput {
+function buildSearchOrderBy(sortBy?: EventSortBy): Prisma.EventOrderByWithRelationInput {
   switch (sortBy) {
     case 'recently_added':
       return { createdAt: 'desc' };

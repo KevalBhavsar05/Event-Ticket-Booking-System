@@ -86,10 +86,7 @@ export class AuthService {
       throw new UnauthorizedError('Invalid email or password');
     }
 
-    const isPasswordValid = await this.passwordService.compare(
-      input.password,
-      user.passwordHash
-    );
+    const isPasswordValid = await this.passwordService.compare(input.password, user.passwordHash);
     if (!isPasswordValid) {
       throw new UnauthorizedError('Invalid email or password');
     }
@@ -106,10 +103,7 @@ export class AuthService {
     return this.toPublicUser(user);
   }
 
-  async requestPasswordReset(
-    email: string,
-    now: Date = new Date()
-  ): Promise<MessageResult> {
+  async requestPasswordReset(email: string, now: Date = new Date()): Promise<MessageResult> {
     const normalizedEmail = this.normalizeEmail(email);
     const user = await this.userRepository.findByEmail(normalizedEmail);
 
@@ -139,10 +133,7 @@ export class AuthService {
     return { message: GENERIC_OTP_SENT_MESSAGE };
   }
 
-  async resetPassword(
-    input: ResetPasswordInput,
-    now: Date = new Date()
-  ): Promise<MessageResult> {
+  async resetPassword(input: ResetPasswordInput, now: Date = new Date()): Promise<MessageResult> {
     const normalizedEmail = this.normalizeEmail(input.email);
     const user = await this.userRepository.findByEmail(normalizedEmail);
 

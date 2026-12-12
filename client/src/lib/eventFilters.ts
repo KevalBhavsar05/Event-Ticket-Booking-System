@@ -76,25 +76,17 @@ export function sortEvents(events: EventItem[], sortBy: EventSortBy): EventItem[
   const copy = [...events];
   switch (sortBy) {
     case 'date_asc':
-      return copy.sort(
-        (a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime()
-      );
+      return copy.sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime());
     case 'date_desc':
-      return copy.sort(
-        (a, b) => new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime()
-      );
+      return copy.sort((a, b) => new Date(b.eventDate).getTime() - new Date(a.eventDate).getTime());
     case 'price_asc':
       return copy.sort((a, b) => a.ticketPrice - b.ticketPrice);
     case 'price_desc':
       return copy.sort((a, b) => b.ticketPrice - a.ticketPrice);
     case 'name_asc':
-      return copy.sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-      );
+      return copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     case 'recently_added':
     default:
-      return copy.sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
+      return copy.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 }

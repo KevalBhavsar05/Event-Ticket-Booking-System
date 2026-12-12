@@ -40,7 +40,10 @@ export function AdminEventBookingsPage() {
 
   const columns = useMemo(() => createAdminEventBookingDetailColumns(), []);
 
-  const bookings = eventBookingsQuery.data?.bookings ?? [];
+  const bookings = useMemo(
+    () => eventBookingsQuery.data?.bookings ?? [],
+    [eventBookingsQuery.data?.bookings]
+  );
   const filteredBookings = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
     return bookings.filter((item) => {
@@ -58,10 +61,7 @@ export function AdminEventBookingsPage() {
 
   if (eventBookingsQuery.isLoading) {
     return (
-      <div
-        className="container space-y-6 py-8"
-        aria-label="Loading event booking details"
-      >
+      <div className="container space-y-6 py-8" aria-label="Loading event booking details">
         <div className="h-44 w-full animate-pulse border border-border bg-muted" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, idx) => (
@@ -137,18 +137,10 @@ export function AdminEventBookingsPage() {
               </Badge>
               <Badge
                 variant={
-                  summary.isDeleted
-                    ? 'destructive'
-                    : summary.isCompleted
-                      ? 'secondary'
-                      : 'default'
+                  summary.isDeleted ? 'destructive' : summary.isCompleted ? 'secondary' : 'default'
                 }
               >
-                {summary.isDeleted
-                  ? 'Cancelled'
-                  : summary.isCompleted
-                    ? 'Completed'
-                    : 'Upcoming'}
+                {summary.isDeleted ? 'Cancelled' : summary.isCompleted ? 'Completed' : 'Upcoming'}
               </Badge>
             </div>
           </div>
@@ -208,8 +200,8 @@ export function AdminEventBookingsPage() {
           <div>
             <p className="font-semibold">This event has been marked as Cancelled.</p>
             <p className="mt-0.5 text-destructive/90">
-              New bookings are disabled. All customer reservations below have been preserved
-              for future refund processing.
+              New bookings are disabled. All customer reservations below have been preserved for
+              future refund processing.
             </p>
           </div>
         </div>

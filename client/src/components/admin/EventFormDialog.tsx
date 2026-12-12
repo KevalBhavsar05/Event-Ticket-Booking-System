@@ -44,17 +44,12 @@ const EMPTY_FORM: EventFormRawValues = {
   seatsAvailable: '',
 };
 
-export function EventFormDialog({
-  mode,
-  event,
-  open,
-  onOpenChange,
-}: EventFormDialogProps) {
+export function EventFormDialog({ mode, event, open, onOpenChange }: EventFormDialogProps) {
   const queryClient = useQueryClient();
   const [values, setValues] = useState<EventFormRawValues>(EMPTY_FORM);
-  const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<keyof EventFormRawValues, string>>
-  >({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof EventFormRawValues, string>>>(
+    {}
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [pendingPayload, setPendingPayload] = useState<CreateEventPayload | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -371,9 +366,7 @@ export function EventFormDialog({
                   <span className="truncate">{pendingPayload.venueLink}</span>
                 </a>
               )}
-              <p className="text-muted-foreground">
-                {formatEventDate(pendingPayload.eventDate)}
-              </p>
+              <p className="text-muted-foreground">{formatEventDate(pendingPayload.eventDate)}</p>
               <div className="flex items-center justify-between border-t border-border/70 pt-2">
                 <span className="text-muted-foreground">
                   {pendingPayload.seatsAvailable} seat(s)

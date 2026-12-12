@@ -379,9 +379,7 @@ describe('EventService (unit)', () => {
         deletedAt: new Date('2026-12-11T08:00:00.000Z'),
       });
 
-      await expect(eventService.deleteEvent(createdRecord.id)).rejects.toThrow(
-        BadRequestError
-      );
+      await expect(eventService.deleteEvent(createdRecord.id)).rejects.toThrow(BadRequestError);
 
       expect(eventRepository.softDelete).not.toHaveBeenCalled();
     });
@@ -389,9 +387,7 @@ describe('EventService (unit)', () => {
     it('throws NotFoundError when event does not exist', async () => {
       eventRepository.findById.mockResolvedValue(null);
 
-      await expect(eventService.deleteEvent('missing-event-id')).rejects.toThrow(
-        NotFoundError
-      );
+      await expect(eventService.deleteEvent('missing-event-id')).rejects.toThrow(NotFoundError);
 
       expect(eventRepository.softDelete).not.toHaveBeenCalled();
     });
@@ -414,15 +410,9 @@ describe('EventService (unit)', () => {
     });
 
     it('throws BadRequestError when seats is less than 1 or not a whole number', async () => {
-      await expect(eventService.addSeats(createdRecord.id, 0)).rejects.toThrow(
-        BadRequestError
-      );
-      await expect(eventService.addSeats(createdRecord.id, -10)).rejects.toThrow(
-        BadRequestError
-      );
-      await expect(eventService.addSeats(createdRecord.id, 4.5)).rejects.toThrow(
-        BadRequestError
-      );
+      await expect(eventService.addSeats(createdRecord.id, 0)).rejects.toThrow(BadRequestError);
+      await expect(eventService.addSeats(createdRecord.id, -10)).rejects.toThrow(BadRequestError);
+      await expect(eventService.addSeats(createdRecord.id, 4.5)).rejects.toThrow(BadRequestError);
 
       expect(eventRepository.incrementSeats).not.toHaveBeenCalled();
     });
@@ -434,9 +424,7 @@ describe('EventService (unit)', () => {
         deletedAt: new Date('2026-12-11T08:00:00.000Z'),
       });
 
-      await expect(eventService.addSeats(createdRecord.id, 10)).rejects.toThrow(
-        BadRequestError
-      );
+      await expect(eventService.addSeats(createdRecord.id, 10)).rejects.toThrow(BadRequestError);
 
       expect(eventRepository.incrementSeats).not.toHaveBeenCalled();
     });
@@ -444,9 +432,7 @@ describe('EventService (unit)', () => {
     it('throws NotFoundError when event does not exist', async () => {
       eventRepository.findById.mockResolvedValue(null);
 
-      await expect(eventService.addSeats('missing-event-id', 25)).rejects.toThrow(
-        NotFoundError
-      );
+      await expect(eventService.addSeats('missing-event-id', 25)).rejects.toThrow(NotFoundError);
 
       expect(eventRepository.incrementSeats).not.toHaveBeenCalled();
     });

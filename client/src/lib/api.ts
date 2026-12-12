@@ -35,10 +35,7 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   query?: Record<string, string | undefined>;
 }
 
-export async function apiRequest<T>(
-  endpoint: string,
-  options: RequestOptions = {}
-): Promise<T> {
+export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const { body, query, headers, ...rest } = options;
 
   let url = `${API_BASE_URL}${endpoint}`;

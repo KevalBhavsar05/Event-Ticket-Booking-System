@@ -63,7 +63,8 @@ const SAMPLE_EVENTS = [
     eventCode: 'CONF-2027-06',
     name: 'Clean Code & TDD Craftsmanship Conf',
     venue: 'Downtown Innovation Hub',
-    venueLink: 'https://www.google.com/maps/search/?api=1&query=Bengaluru+International+Exhibition+Centre',
+    venueLink:
+      'https://www.google.com/maps/search/?api=1&query=Bengaluru+International+Exhibition+Centre',
     category: 'conference',
     eventDate: daysFromNow(32, 10),
     ticketPrice: 149.0,
@@ -83,7 +84,8 @@ const SAMPLE_EVENTS = [
     eventCode: 'THTR-2027-08',
     name: 'Hamlet: Modern Revival',
     venue: 'Civic Repertory Theatre',
-    venueLink: 'https://www.google.com/maps/search/?api=1&query=National+Centre+for+the+Performing+Arts+Mumbai',
+    venueLink:
+      'https://www.google.com/maps/search/?api=1&query=National+Centre+for+the+Performing+Arts+Mumbai',
     category: 'theatre',
     eventDate: daysFromNow(50, 19),
     ticketPrice: 55.0,

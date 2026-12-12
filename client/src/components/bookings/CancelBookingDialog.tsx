@@ -29,11 +29,7 @@ interface CancelBookingDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function CancelBookingDialog({
-  booking,
-  open,
-  onOpenChange,
-}: CancelBookingDialogProps) {
+export function CancelBookingDialog({ booking, open, onOpenChange }: CancelBookingDialogProps) {
   const queryClient = useQueryClient();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -119,9 +115,7 @@ export function CancelBookingDialog({
             <span>{formatEventDate(booking.event.eventDate)}</span>
           </div>
           <div className="flex items-center justify-between border-t border-border/70 pt-2">
-            <span className="text-muted-foreground">
-              {booking.tickets} ticket(s) reserved
-            </span>
+            <span className="text-muted-foreground">{booking.tickets} ticket(s) reserved</span>
             <span className="font-display font-bold text-foreground">
               {formatCurrency(booking.totalPrice)}
             </span>

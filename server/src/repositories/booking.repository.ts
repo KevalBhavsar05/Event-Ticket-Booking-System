@@ -81,9 +81,7 @@ export interface IBookingRepository {
 
 type PrismaBookingWithEvent = PrismaBooking & { event: PrismaEvent };
 
-function mapPrismaBookingWithEvent(
-  record: PrismaBookingWithEvent
-): BookingWithEventRecord {
+function mapPrismaBookingWithEvent(record: PrismaBookingWithEvent): BookingWithEventRecord {
   return {
     id: record.id,
     bookingCode: record.bookingCode,
@@ -117,41 +115,44 @@ export class PrismaBookingRepository implements IBookingRepository {
   constructor(private readonly db: PrismaClient = defaultPrisma) {}
 
   async bookTicketsAtomically(input: AtomicBookInput): Promise<BookingWithEventRecord> {
-    return this.db.$transaction(async (tx) => {
-      const decremented = await tx.event.updateMany({
-        where: {
-          id: input.eventId,
-          isDeleted: false,
-          seatsAvailable: { gte: input.tickets },
-          eventDate: { gt: input.now },
-        },
-        data: {
-          seatsAvailable: { decrement: input.tickets },
-        },
-      });
+    return this.db.$transaction(
+      async (tx) => {
+        const decremented = await tx.event.updateMany({
+          where: {
+            id: input.eventId,
+            isDeleted: false,
+            seatsAvailable: { gte: input.tickets },
+            eventDate: { gt: input.now },
+          },
+          data: {
+            seatsAvailable: { decrement: input.tickets },
+          },
+        });
 
-      if (decremented.count === 0) {
-        throw new BadRequestError(
-          'Unable to complete booking: not enough seats available or event has already started'
-        );
-      }
+        if (decremented.count === 0) {
+          throw new BadRequestError(
+            'Unable to complete booking: not enough seats available or event has already started'
+          );
+        }
 
-      const booking = await tx.booking.create({
-        data: {
-          bookingCode: input.bookingCode,
-          userId: input.userId,
-          eventId: input.eventId,
-          tickets: input.tickets,
-          totalPrice: input.totalPrice,
-          status: 'CONFIRMED',
-        },
-        include: {
-          event: true,
-        },
-      });
+        const booking = await tx.booking.create({
+          data: {
+            bookingCode: input.bookingCode,
+            userId: input.userId,
+            eventId: input.eventId,
+            tickets: input.tickets,
+            totalPrice: input.totalPrice,
+            status: 'CONFIRMED',
+          },
+          include: {
+            event: true,
+          },
+        });
 
-      return mapPrismaBookingWithEvent(booking);
-    }, { maxWait: 10000, timeout: 15000 });
+        return mapPrismaBookingWithEvent(booking);
+      },
+      { maxWait: 10000, timeout: 15000 }
+    );
   }
 
   async findByBookingCode(bookingCode: string): Promise<BookingWithEventRecord | null> {
@@ -236,40 +237,41 @@ export class PrismaBookingRepository implements IBookingRepository {
     }));
   }
 
-  async cancelBookingAtomically(
-    input: AtomicCancelInput
-  ): Promise<BookingWithEventRecord> {
-    return this.db.$transaction(async (tx) => {
-      const updated = await tx.booking.updateMany({
-        where: {
-          id: input.bookingId,
-          userId: input.userId,
-          status: 'CONFIRMED',
-        },
-        data: {
-          status: 'CANCELLED',
-        },
-      });
-
-      if (updated.count === 0) {
-        throw new BadRequestError('Booking has already been cancelled');
-      }
-
-      await tx.event.update({
-        where: { id: input.eventId },
-        data: {
-          seatsAvailable: {
-            increment: input.tickets,
+  async cancelBookingAtomically(input: AtomicCancelInput): Promise<BookingWithEventRecord> {
+    return this.db.$transaction(
+      async (tx) => {
+        const updated = await tx.booking.updateMany({
+          where: {
+            id: input.bookingId,
+            userId: input.userId,
+            status: 'CONFIRMED',
           },
-        },
-      });
+          data: {
+            status: 'CANCELLED',
+          },
+        });
 
-      const cancelled = await tx.booking.findUniqueOrThrow({
-        where: { id: input.bookingId },
-        include: { event: true },
-      });
+        if (updated.count === 0) {
+          throw new BadRequestError('Booking has already been cancelled');
+        }
 
-      return mapPrismaBookingWithEvent(cancelled);
-    }, { maxWait: 10000, timeout: 15000 });
+        await tx.event.update({
+          where: { id: input.eventId },
+          data: {
+            seatsAvailable: {
+              increment: input.tickets,
+            },
+          },
+        });
+
+        const cancelled = await tx.booking.findUniqueOrThrow({
+          where: { id: input.bookingId },
+          include: { event: true },
+        });
+
+        return mapPrismaBookingWithEvent(cancelled);
+      },
+      { maxWait: 10000, timeout: 15000 }
+    );
   }
 }

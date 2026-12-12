@@ -1,13 +1,7 @@
 import { CalendarClock, ExternalLink, MapPin, Ticket, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency, formatEventDate } from '@/lib/format';
 import { EventItem } from '@/types/api';
 
@@ -16,7 +10,10 @@ interface EventCardProps {
   onBookClick: (event: EventItem) => void;
 }
 
-export function isEventBookable(event: EventItem, now = new Date()): {
+export function isEventBookable(
+  event: EventItem,
+  now = new Date()
+): {
   canBook: boolean;
   reason: 'cancelled' | 'sold_out' | 'started' | null;
 } {

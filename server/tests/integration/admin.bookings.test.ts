@@ -32,18 +32,22 @@ describe('Admin Booking Metrics & Event Booking Details API (integration)', () =
       where: { email: { endsWith: emailDomain } },
     });
 
-    const aliceRes = await request(app).post('/api/auth/register').send({
-      name: 'Alice Customer',
-      email: `alice${emailDomain}`,
-      password: 'Password123',
-    });
+    const aliceRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Alice Customer',
+        email: `alice${emailDomain}`,
+        password: 'Password123',
+      });
     aliceToken = aliceRes.body.token;
 
-    const bobRes = await request(app).post('/api/auth/register').send({
-      name: 'Bob Customer',
-      email: `bob${emailDomain}`,
-      password: 'Password123',
-    });
+    const bobRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Bob Customer',
+        email: `bob${emailDomain}`,
+        password: 'Password123',
+      });
     bobToken = bobRes.body.token;
 
     const upcoming = await prisma.event.create({

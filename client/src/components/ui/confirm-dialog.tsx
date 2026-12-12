@@ -56,16 +56,12 @@ export function ConfirmActionDialog({
               {eyebrow ?? (isDestructive ? 'Confirm Action' : 'Please Confirm')}
             </span>
           </div>
-          <DialogTitle className="pt-1 font-display text-lg font-bold">
-            {title}
-          </DialogTitle>
+          <DialogTitle className="pt-1 font-display text-lg font-bold">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         {summary && (
-          <div className="space-y-1.5 border border-border bg-muted/40 p-3 text-xs">
-            {summary}
-          </div>
+          <div className="space-y-1.5 border border-border bg-muted/40 p-3 text-xs">{summary}</div>
         )}
 
         <DialogFooter className="pt-1">

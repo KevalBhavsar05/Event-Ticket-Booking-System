@@ -27,11 +27,7 @@ export class EventController {
     }
   };
 
-  listUpcoming = async (
-    _req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  listUpcoming = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const events = await this.eventService.getUpcomingEvents();
       res.status(200).json({ events });
@@ -40,11 +36,7 @@ export class EventController {
     }
   };
 
-  search = async (
-    req: Request,
-    res: Response,
-    next: NextFunction
-  ): Promise<void> => {
+  search = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const filters = req.query as unknown as SearchEventsQuery;
       const events = await this.eventService.searchEvents(filters);

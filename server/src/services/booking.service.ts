@@ -9,10 +9,7 @@ import { EventRecord, IEventRepository } from '../repositories/event.repository'
 import { IUserRepository } from '../repositories/user.repository';
 import { generateBookingCode } from '../utils/codeGenerator';
 import { IMailService } from './mail.service';
-import {
-  buildBookingCancellationEmail,
-  buildBookingConfirmationEmail,
-} from './mail.templates';
+import { buildBookingCancellationEmail, buildBookingConfirmationEmail } from './mail.templates';
 
 export type BookingDto = BookingWithEventRecord;
 
@@ -107,9 +104,7 @@ export class BookingService {
     }
 
     if (tickets > event.seatsAvailable) {
-      throw new BadRequestError(
-        `Only ${event.seatsAvailable} seat(s) available for this event`
-      );
+      throw new BadRequestError(`Only ${event.seatsAvailable} seat(s) available for this event`);
     }
 
     const totalPrice = this.calculateTotalPrice(event.ticketPrice, tickets);

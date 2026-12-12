@@ -1,11 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  AlertCircle,
-  ArrowLeft,
-  CalendarDays,
-  RefreshCw,
-  Ticket,
-} from 'lucide-react';
+import { AlertCircle, ArrowLeft, CalendarDays, RefreshCw, Ticket } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createBookingColumns } from '@/components/bookings/bookingsColumns';
@@ -28,7 +22,10 @@ export function MyBookingsPage() {
     queryFn: () => bookingsService.listMine(),
   });
 
-  const allBookings = bookingsQuery.data?.bookings ?? [];
+  const allBookings = useMemo(
+    () => bookingsQuery.data?.bookings ?? [],
+    [bookingsQuery.data?.bookings]
+  );
 
   const filteredBookings = useMemo(() => {
     if (statusFilter === 'ALL') return allBookings;
@@ -40,14 +37,8 @@ export function MyBookingsPage() {
     [allBookings]
   );
 
-  const totalConfirmedTickets = confirmedBookings.reduce(
-    (sum, item) => sum + item.tickets,
-    0
-  );
-  const totalConfirmedSpend = confirmedBookings.reduce(
-    (sum, item) => sum + item.totalPrice,
-    0
-  );
+  const totalConfirmedTickets = confirmedBookings.reduce((sum, item) => sum + item.tickets, 0);
+  const totalConfirmedSpend = confirmedBookings.reduce((sum, item) => sum + item.totalPrice, 0);
 
   const columns = useMemo(
     () =>
@@ -72,8 +63,8 @@ export function MyBookingsPage() {
               My Bookings
             </h1>
             <p className="max-w-xl text-sm text-background/70">
-              Track all your confirmed and cancelled ticket reservations. Bookings can be
-              cancelled anytime before the event starts.
+              Track all your confirmed and cancelled ticket reservations. Bookings can be cancelled
+              anytime before the event starts.
             </p>
           </div>
 
@@ -82,9 +73,7 @@ export function MyBookingsPage() {
               <p className="text-[10px] tracking-wider text-background/60 uppercase">
                 Active Tickets
               </p>
-              <p className="font-display text-xl font-bold text-primary">
-                {totalConfirmedTickets}
-              </p>
+              <p className="font-display text-xl font-bold text-primary">{totalConfirmedTickets}</p>
             </div>
             <div className="border border-background/15 bg-background/5 px-4 py-2.5">
               <p className="text-[10px] tracking-wider text-background/60 uppercase">
@@ -146,9 +135,7 @@ export function MyBookingsPage() {
           onClick={() => void bookingsQuery.refetch()}
           disabled={bookingsQuery.isFetching}
         >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${bookingsQuery.isFetching ? 'animate-spin' : ''}`}
-          />
+          <RefreshCw className={`h-3.5 w-3.5 ${bookingsQuery.isFetching ? 'animate-spin' : ''}`} />
           Refresh
         </Button>
       </div>
@@ -194,8 +181,8 @@ export function MyBookingsPage() {
               You haven&apos;t booked any events yet
             </p>
             <p className="text-xs text-muted-foreground">
-              Browse upcoming concerts, conferences, sports, and theatre shows to reserve your
-              first seats.
+              Browse upcoming concerts, conferences, sports, and theatre shows to reserve your first
+              seats.
             </p>
           </div>
           <Button asChild size="sm">

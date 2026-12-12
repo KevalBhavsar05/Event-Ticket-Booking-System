@@ -7,7 +7,11 @@ import { errorHandler } from '../../src/middlewares/errorHandler';
 import { PrismaUserRepository } from '../../src/repositories/user.repository';
 import { createAuthRouter } from '../../src/routes/auth.routes';
 import { AuthService } from '../../src/services/auth.service';
-import { IMailService, NodemailerMailService, SendMailInput } from '../../src/services/mail.service';
+import {
+  IMailService,
+  NodemailerMailService,
+  SendMailInput,
+} from '../../src/services/mail.service';
 import { BcryptPasswordService } from '../../src/services/password.service';
 import { JwtTokenService } from '../../src/services/token.service';
 
@@ -130,11 +134,13 @@ describe('Password Reset Flow: POST /api/auth/forgot-password & /reset-password 
     await request(app).post('/api/auth/forgot-password').send({ email: testEmail });
     const otp = sentMessages[0].input.text!.match(/\b(\d{6})\b/)![1];
 
-    const wrongOtpRes = await request(app).post('/api/auth/reset-password').send({
-      email: testEmail,
-      otp: otp === '000000' ? '111111' : '000000',
-      newPassword: updatedPassword,
-    });
+    const wrongOtpRes = await request(app)
+      .post('/api/auth/reset-password')
+      .send({
+        email: testEmail,
+        otp: otp === '000000' ? '111111' : '000000',
+        newPassword: updatedPassword,
+      });
     expect(wrongOtpRes.status).toBe(400);
 
     // Force OTP expiry into the past in PostgreSQL
@@ -152,9 +158,11 @@ describe('Password Reset Flow: POST /api/auth/forgot-password & /reset-password 
   });
 
   it('returns 200 without sending email for unregistered email (anti-enumeration)', async () => {
-    const response = await request(app).post('/api/auth/forgot-password').send({
-      email: `unknown${emailDomain}`,
-    });
+    const response = await request(app)
+      .post('/api/auth/forgot-password')
+      .send({
+        email: `unknown${emailDomain}`,
+      });
 
     expect(response.status).toBe(200);
     expect(sentMessages).toHaveLength(0);

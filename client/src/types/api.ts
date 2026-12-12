@@ -110,12 +110,7 @@ export interface AdminEventBookingsResponse {
 }
 
 export type EventSortBy =
-  | 'recently_added'
-  | 'date_asc'
-  | 'date_desc'
-  | 'price_asc'
-  | 'price_desc'
-  | 'name_asc';
+  'recently_added' | 'date_asc' | 'date_desc' | 'price_asc' | 'price_desc' | 'name_asc';
 
 export interface EventSearchParams {
   name?: string;

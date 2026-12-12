@@ -1,19 +1,19 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { Toaster } from "sonner";
-import { GridSpotlight } from "@/components/layout/GridSpotlight";
-import { Navbar } from "@/components/layout/Navbar";
-import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
-import { AuthProvider } from "@/context/AuthContext";
-import { queryClient } from "@/lib/queryClient";
-import { AdminEventBookingsPage } from "@/pages/AdminEventBookingsPage";
-import { AdminEventsPage } from "@/pages/AdminEventsPage";
-import { EventsPage } from "@/pages/EventsPage";
-import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
-import { LoginPage } from "@/pages/LoginPage";
-import { MyBookingsPage } from "@/pages/MyBookingsPage";
-import { RegisterPage } from "@/pages/RegisterPage";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { QueryClientProvider } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Toaster } from 'sonner';
+import { GridSpotlight } from '@/components/layout/GridSpotlight';
+import { Navbar } from '@/components/layout/Navbar';
+import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { AuthProvider } from '@/context/AuthContext';
+import { queryClient } from '@/lib/queryClient';
+import { AdminEventBookingsPage } from '@/pages/AdminEventBookingsPage';
+import { AdminEventsPage } from '@/pages/AdminEventsPage';
+import { EventsPage } from '@/pages/EventsPage';
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { MyBookingsPage } from '@/pages/MyBookingsPage';
+import { RegisterPage } from '@/pages/RegisterPage';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -26,10 +26,7 @@ export function App() {
               <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route
-                  path="/forgot-password"
-                  element={<ForgotPasswordPage />}
-                />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route
                   path="/reset-password"
                   element={<ForgotPasswordPage initialStep="reset" />}
@@ -42,10 +39,7 @@ export function App() {
 
                 <Route element={<ProtectedRoute requireAdmin />}>
                   <Route path="/admin" element={<AdminEventsPage />} />
-                  <Route
-                    path="/admin/events/:id/bookings"
-                    element={<AdminEventBookingsPage />}
-                  />
+                  <Route path="/admin/events/:id/bookings" element={<AdminEventBookingsPage />} />
                 </Route>
 
                 <Route path="*" element={<Navigate to="/" replace />} />

@@ -36,9 +36,7 @@ export function createBookingColumns(
           <div className="min-w-[200px] space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold text-foreground">{event.name}</span>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                {event.eventCode}
-              </span>
+              <span className="font-mono text-[10px] text-muted-foreground">{event.eventCode}</span>
               {event.isDeleted && (
                 <Badge variant="destructive" className="h-4 px-1.5 text-[10px]">
                   Event Cancelled

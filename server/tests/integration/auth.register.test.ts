@@ -25,11 +25,13 @@ describe('POST /api/auth/register (integration)', () => {
   });
 
   it('registers a new user and returns 201 with user profile and JWT token', async () => {
-    const response = await request(app).post('/api/auth/register').send({
-      name: 'John Doe',
-      email: `john.doe${testEmailDomain}`,
-      password: 'SecurePassword123',
-    });
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'John Doe',
+        email: `john.doe${testEmailDomain}`,
+        password: 'SecurePassword123',
+      });
 
     expect(response.status).toBe(201);
     expect(response.body).toEqual({
@@ -76,12 +78,14 @@ describe('POST /api/auth/register (integration)', () => {
   });
 
   it('always assigns USER role even if client attempts to pass ADMIN role', async () => {
-    const response = await request(app).post('/api/auth/register').send({
-      name: 'Escalation Attempt',
-      email: `escalation${testEmailDomain}`,
-      password: 'Password123',
-      role: 'ADMIN',
-    });
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Escalation Attempt',
+        email: `escalation${testEmailDomain}`,
+        password: 'Password123',
+        role: 'ADMIN',
+      });
 
     expect(response.status).toBe(201);
     expect(response.body.user.role).toBe('USER');

@@ -143,9 +143,9 @@ describe('BookingService (unit)', () => {
     };
     eventRepository.findById.mockResolvedValue(pastEvent);
 
-    await expect(
-      bookingService.bookTickets('user-uuid-1', pastEvent.id, 2, now)
-    ).rejects.toThrow(BadRequestError);
+    await expect(bookingService.bookTickets('user-uuid-1', pastEvent.id, 2, now)).rejects.toThrow(
+      BadRequestError
+    );
 
     expect(bookingRepository.bookTicketsAtomically).not.toHaveBeenCalled();
   });
@@ -157,9 +157,9 @@ describe('BookingService (unit)', () => {
       deletedAt: now,
     });
 
-    await expect(
-      bookingService.bookTickets('user-uuid-1', futureEvent.id, 2, now)
-    ).rejects.toThrow(BadRequestError);
+    await expect(bookingService.bookTickets('user-uuid-1', futureEvent.id, 2, now)).rejects.toThrow(
+      BadRequestError
+    );
 
     expect(bookingRepository.bookTicketsAtomically).not.toHaveBeenCalled();
   });
@@ -167,9 +167,9 @@ describe('BookingService (unit)', () => {
   it('rejects booking when requested tickets exceed available seats', async () => {
     eventRepository.findById.mockResolvedValue({ ...futureEvent, seatsAvailable: 2 });
 
-    await expect(
-      bookingService.bookTickets('user-uuid-1', futureEvent.id, 3, now)
-    ).rejects.toThrow(BadRequestError);
+    await expect(bookingService.bookTickets('user-uuid-1', futureEvent.id, 3, now)).rejects.toThrow(
+      BadRequestError
+    );
 
     expect(bookingRepository.bookTicketsAtomically).not.toHaveBeenCalled();
   });
@@ -198,11 +198,7 @@ describe('BookingService (unit)', () => {
       bookingRepository.findById.mockResolvedValue(createdBooking);
       bookingRepository.cancelBookingAtomically.mockResolvedValue(cancelledBooking);
 
-      const result = await bookingService.cancelBooking(
-        'user-uuid-1',
-        createdBooking.id,
-        now
-      );
+      const result = await bookingService.cancelBooking('user-uuid-1', createdBooking.id, now);
 
       expect(bookingRepository.findById).toHaveBeenCalledWith(createdBooking.id);
       expect(bookingRepository.cancelBookingAtomically).toHaveBeenCalledWith({
@@ -399,9 +395,7 @@ describe('BookingService (unit)', () => {
         })
       );
 
-      const emptySummary = metrics.eventWiseBookings.find(
-        (item) => item.eventId === emptyEvent.id
-      );
+      const emptySummary = metrics.eventWiseBookings.find((item) => item.eventId === emptyEvent.id);
       expect(emptySummary).toEqual(
         expect.objectContaining({
           isCompleted: false,
@@ -554,11 +548,7 @@ describe('BookingService (unit)', () => {
       userRepository.findById.mockResolvedValue(sampleUser);
       mailService.sendMail.mockResolvedValue({ messageId: 'msg-cancel-1', mode: 'test' });
 
-      const result = await serviceWithMail.cancelBooking(
-        'user-uuid-1',
-        createdBooking.id,
-        now
-      );
+      const result = await serviceWithMail.cancelBooking('user-uuid-1', createdBooking.id, now);
 
       expect(result.status).toBe('CANCELLED');
       expect(userRepository.findById).toHaveBeenCalledWith('user-uuid-1');

@@ -22,11 +22,7 @@ interface DeleteEventDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function DeleteEventDialog({
-  event,
-  open,
-  onOpenChange,
-}: DeleteEventDialogProps) {
+export function DeleteEventDialog({ event, open, onOpenChange }: DeleteEventDialogProps) {
   const queryClient = useQueryClient();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -64,18 +60,15 @@ export function DeleteEventDialog({
         <DialogHeader className="border-b border-border pb-3">
           <div className="flex items-center gap-2 text-destructive">
             <AlertTriangle className="h-4 w-4" />
-            <span className="text-[11px] font-semibold tracking-wider uppercase">
-              Cancel Event
-            </span>
+            <span className="text-[11px] font-semibold tracking-wider uppercase">Cancel Event</span>
           </div>
           <DialogTitle className="pt-1 font-display text-lg font-bold">
             Cancel this event?
           </DialogTitle>
           <DialogDescription>
-            This marks <strong className="text-foreground">{event.name}</strong> (
-            {event.eventCode}) as <strong className="text-foreground">Cancelled</strong> and
-            disables ticket booking. All existing customer bookings will be preserved for
-            future refund processing.
+            This marks <strong className="text-foreground">{event.name}</strong> ({event.eventCode})
+            as <strong className="text-foreground">Cancelled</strong> and disables ticket booking.
+            All existing customer bookings will be preserved for future refund processing.
           </DialogDescription>
         </DialogHeader>
 

@@ -19,11 +19,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/context/AuthContext';
 import { ApiClientError } from '@/lib/api';
 import { authService } from '@/services/api.services';
-import {
-  extractFieldErrors,
-  loginFormSchema,
-  LoginFormValues,
-} from '@/validators/auth.schema';
+import { extractFieldErrors, loginFormSchema, LoginFormValues } from '@/validators/auth.schema';
 
 export function LoginPage() {
   const { isAuthenticated, setSession } = useAuth();
@@ -128,9 +124,7 @@ export function LoginPage() {
                   }
                 }}
               />
-              {fieldErrors.email && (
-                <p className="text-xs text-destructive">{fieldErrors.email}</p>
-              )}
+              {fieldErrors.email && <p className="text-xs text-destructive">{fieldErrors.email}</p>}
             </div>
 
             <div className="space-y-1.5">

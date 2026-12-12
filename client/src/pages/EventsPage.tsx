@@ -1,12 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  AlertCircle,
-  CalendarDays,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Ticket,
-} from 'lucide-react';
+import { AlertCircle, CalendarDays, RefreshCw, ShieldCheck, Sparkles, Ticket } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookTicketsDialog } from '@/components/events/BookTicketsDialog';
@@ -38,17 +31,17 @@ export function EventsPage() {
   const isSearching = hasActiveFilters(appliedFilters);
 
   const eventsQuery = useQuery({
-    queryKey: isSearching
-      ? ['events', 'search', appliedFilters, sortBy]
-      : ['events', 'upcoming'],
+    queryKey: isSearching ? ['events', 'search', appliedFilters, sortBy] : ['events', 'upcoming'],
     queryFn: () =>
       isSearching
         ? eventsService.search({ ...appliedFilters, sortBy })
         : eventsService.listUpcoming(),
   });
 
-  const rawEvents = eventsQuery.data?.events ?? [];
-  const events = useMemo(() => sortEvents(rawEvents, sortBy), [rawEvents, sortBy]);
+  const events = useMemo(
+    () => sortEvents(eventsQuery.data?.events ?? [], sortBy),
+    [eventsQuery.data?.events, sortBy]
+  );
   const totalSeats = events.reduce((acc, item) => acc + item.seatsAvailable, 0);
 
   const handleBookClick = (event: EventItem) => {
@@ -124,15 +117,9 @@ export function EventsPage() {
 
       {/* Events Grid States */}
       {eventsQuery.isLoading ? (
-        <div
-          className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
-          aria-label="Loading events"
-        >
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-label="Loading events">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="h-72 animate-pulse border border-border bg-card p-5"
-            >
+            <div key={idx} className="h-72 animate-pulse border border-border bg-card p-5">
               <div className="h-4 w-24 bg-muted" />
               <div className="mt-3 h-6 w-3/4 bg-muted" />
               <div className="mt-6 space-y-2">
@@ -189,10 +176,7 @@ export function EventsPage() {
           )}
         </div>
       ) : (
-        <section
-          aria-label="Events list"
-          className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
-        >
+        <section aria-label="Events list" className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
             <EventCard key={event.id} event={event} onBookClick={handleBookClick} />
           ))}

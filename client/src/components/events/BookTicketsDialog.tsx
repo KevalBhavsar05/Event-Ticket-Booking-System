@@ -34,11 +34,7 @@ interface BookTicketsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function BookTicketsDialog({
-  event,
-  open,
-  onOpenChange,
-}: BookTicketsDialogProps) {
+export function BookTicketsDialog({ event, open, onOpenChange }: BookTicketsDialogProps) {
   const queryClient = useQueryClient();
   const [tickets, setTickets] = useState(1);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -106,13 +102,9 @@ export function BookTicketsDialog({
               <Badge variant="default" className="capitalize">
                 {event.category}
               </Badge>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {event.eventCode}
-              </span>
+              <span className="font-mono text-[11px] text-muted-foreground">{event.eventCode}</span>
             </div>
-            <DialogTitle className="pt-1 font-display text-lg font-bold">
-              {event.name}
-            </DialogTitle>
+            <DialogTitle className="pt-1 font-display text-lg font-bold">{event.name}</DialogTitle>
             <DialogDescription>
               Choose how many tickets you want to reserve. Price is locked upon confirmation.
             </DialogDescription>
@@ -241,9 +233,7 @@ export function BookTicketsDialog({
           <>
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-foreground">{event.name}</span>
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {event.eventCode}
-              </span>
+              <span className="font-mono text-[11px] text-muted-foreground">{event.eventCode}</span>
             </div>
             <p className="text-muted-foreground">{formatEventDate(event.eventDate)}</p>
             <div className="flex items-center justify-between border-t border-border/70 pt-2">

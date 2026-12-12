@@ -136,9 +136,7 @@ describe('AdminEventBookingsPage (Event Booking Details)', () => {
 
     renderPage();
 
-    expect(
-      await screen.findByText(/this event has been marked as cancelled/i)
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/this event has been marked as cancelled/i)).toBeInTheDocument();
     expect(screen.getByText('Alice Buyer')).toBeInTheDocument();
   });
 });

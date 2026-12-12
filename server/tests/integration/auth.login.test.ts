@@ -61,10 +61,12 @@ describe('POST /api/auth/login (integration)', () => {
   });
 
   it('allows login with case-insensitive email and whitespace', async () => {
-    const response = await request(app).post('/api/auth/login').send({
-      email: `  ${testEmail.toUpperCase()}  `,
-      password: testPassword,
-    });
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: `  ${testEmail.toUpperCase()}  `,
+        password: testPassword,
+      });
 
     expect(response.status).toBe(200);
     expect(response.body.user.email).toBe(testEmail);
@@ -84,10 +86,12 @@ describe('POST /api/auth/login (integration)', () => {
   });
 
   it('returns 401 with generic error when email is not registered', async () => {
-    const response = await request(app).post('/api/auth/login').send({
-      email: `nobody${testEmailDomain}`,
-      password: testPassword,
-    });
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: `nobody${testEmailDomain}`,
+        password: testPassword,
+      });
 
     expect(response.status).toBe(401);
     expect(response.body.error).toEqual({

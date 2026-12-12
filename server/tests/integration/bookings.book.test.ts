@@ -24,11 +24,13 @@ describe('POST /api/events/:id/book (integration)', () => {
       where: { email: { endsWith: emailDomain } },
     });
 
-    const registerRes = await request(app).post('/api/auth/register').send({
-      name: 'Ticket Buyer',
-      email: `buyer${emailDomain}`,
-      password: 'Password123',
-    });
+    const registerRes = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Ticket Buyer',
+        email: `buyer${emailDomain}`,
+        password: 'Password123',
+      });
     userId = registerRes.body.user.id;
     userToken = registerRes.body.token;
 

@@ -26,13 +26,7 @@ const HIGHLIGHTS = [
   },
 ];
 
-export function AuthShell({
-  children,
-  eyebrow,
-  headline,
-  subcopy,
-  backdropImage,
-}: AuthShellProps) {
+export function AuthShell({ children, eyebrow, headline, subcopy, backdropImage }: AuthShellProps) {
   return (
     <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-12">
       {/* Architectural Left Brand Panel */}
