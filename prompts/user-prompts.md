@@ -275,3 +275,7 @@ And Client(FrontEnd on vercel
 ## Prompt 54
 
 logo in navbar is not getting rendered in production
+
+## Prompt 55
+
+add Live project url: https://event-ticket-booking-system-gilt.vercel.app

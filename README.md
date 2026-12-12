@@ -2,6 +2,11 @@
 
 A full-stack Event Ticket Booking System built using Test-Driven Development (TDD), clean coding practices (SOLID principles), and transparent AI-assisted workflows.
 
+## Live Demo
+
+- **Frontend (Vercel):** https://event-ticket-booking-system-gilt.vercel.app
+  *(Note: The backend is hosted on Render's free tier, so the first request after inactivity may take ~30–50 seconds to wake up.)*
+
 ## Tech Stack
 
 ### Backend (`server/`)
