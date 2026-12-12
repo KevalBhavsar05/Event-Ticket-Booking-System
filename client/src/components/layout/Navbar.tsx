@@ -2,6 +2,7 @@ import { CalendarDays, LogOut, ShieldCheck, Ticket } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import logoImg from '../../../assets/Logo.png';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmActionDialog } from '@/components/ui/confirm-dialog';
@@ -37,11 +38,7 @@ export function Navbar() {
             className="group inline-flex items-center gap-1 select-none focus-visible:outline-none text-2xl"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md shadow-xs transition-transform duration-200 group-hover:scale-105">
-              <img
-                src="/assets/Logo.png"
-                alt="EventPulse Logo"
-                className="h-full w-full object-cover"
-              />
+              <img src={logoImg} alt="EventPulse Logo" className="h-full w-full object-cover" />
             </div>
             <span className="font-display font-bold tracking-tight text-foreground">
               Event<span className="text-primary">Pulse</span>

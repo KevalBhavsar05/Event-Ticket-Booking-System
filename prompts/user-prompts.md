@@ -271,3 +271,7 @@ I am deploying backend server on render
 ## Prompt 53
 
 And Client(FrontEnd on vercel
+
+## Prompt 54
+
+logo in navbar is not getting rendered in production
