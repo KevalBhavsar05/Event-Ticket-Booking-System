@@ -235,3 +235,27 @@ update readme and env.example for db(Using prisma postgres). also i have added d
 ## Prompt 49
 
 Add FrontEnd test report also.
+
+## Prompt 50
+
+write CICD Pipeline for:
+1. Code Quality & Static Analysis (Fast Fail — ~30s)
+TypeScript type-checking:
+client/: npx tsc -b --noEmit
+server/: npx tsc --noEmit (after ensuring tsconfig.json is aligned with your installed TS version)
+Linting & Formatting checks: ESLint + Prettier (--check) to catch unused imports, React hook issues, and inconsistent formatting.
+Prisma schema validation: npx prisma validate + npx prisma generate to guarantee migrations and schema.prisma stay in sync.
+2. Automated Testing & Coverage Gates (Core for TDD)
+Backend Unit Tests: Run jest tests/unit first (fast, zero DB dependency).
+Backend Integration Tests against a real PostgreSQL service container:
+Spin up a disposable postgres:16 service container right inside GitHub Actions (faster and isolated from your cloud DB!).
+Run npx prisma migrate deploy against the container to verify every migration applies cleanly from scratch (catches broken SQL or ordering issues before Render sees them!).
+Run npm run test:coverage with MAIL_MODE=test so Nodemailer uses jsonTransport without hitting Gmail.
+Enforce a coverage threshold (e.g., ≥ 85% statements/functions) and upload the coverage report as a workflow artifact.
+Frontend Component Tests: Run npm --prefix client test (Vitest + React Testing Library).
+3. Production Build Verification
+Frontend build check: npm --prefix client run build — catches Vite bundling errors, broken asset imports (like Backdrop.png / Logo.svg), and strict TypeScript issues before Vercel builds.
+Backend build check: npm --prefix server run build — guarantees dist/ compiles cleanly for Render's start command.
+4. Security & Dependency Checks
+Dependency vulnerability scan: npm audit --audit-level=high on both server/ and client/ (or enable GitHub Dependabot).
+Secret scanning: Run Gitleaks / TruffleHog (or enable GitHub Secret Scanning) to ensure .env, JWT_SECRET, DB URLs, or Gmail App Passwords are never accidentally committed.

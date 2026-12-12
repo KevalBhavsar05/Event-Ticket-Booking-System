@@ -1,0 +1,254 @@
+name: CI — Quality, TDD Tests, Builds & Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ───────────────────────────────────────────────────────────────────────────
+  # 1A. Backend Static Analysis & Fast Unit Tests (Fail-Fast)
+  # ───────────────────────────────────────────────────────────────────────────
+  quality-server:
+    name: Backend Quality & Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Validate Prisma schema & generate client
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_booking_test?schema=public
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/event_booking_test?schema=public
+        run: |
+          npx prisma validate
+          npx prisma generate
+
+      - name: TypeScript typecheck (server)
+        run: npm run typecheck
+
+      - name: ESLint check (server)
+        run: npm run lint
+
+      - name: Prettier format check (server)
+        run: npm run format:check
+
+      - name: Run fast backend unit tests
+        env:
+          NODE_ENV: test
+          MAIL_MODE: test
+        run: npm run test:unit
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 1B. Frontend Static Analysis (Fail-Fast)
+  # ───────────────────────────────────────────────────────────────────────────
+  quality-client:
+    name: Frontend Quality Checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck (client)
+        run: npm run typecheck
+
+      - name: ESLint check (client)
+        run: npm run lint
+
+      - name: Prettier format check (client)
+        run: npm run format:check
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 2A & 3A. Backend Integration Tests (PostgreSQL 16), Coverage Gate & Build
+  # ───────────────────────────────────────────────────────────────────────────
+  backend-test-and-build:
+    name: Backend Integration Tests, Coverage & Build
+    needs: quality-server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: event_booking_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d event_booking_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_booking_test?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/event_booking_test?schema=public
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/event_booking_test?schema=public
+      JWT_SECRET: ci-test-jwt-secret-key-at-least-32-characters-long
+      MAIL_MODE: test
+      MAIL_FROM: EventPulse <no-reply@eventpulse.local>
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Apply Prisma migrations from scratch
+        run: npx prisma migrate deploy
+
+      - name: Run full backend test suite with coverage thresholds
+        run: npm run test:coverage
+
+      - name: Upload backend coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage-report
+          path: server/coverage/
+          retention-days: 14
+
+      - name: Verify backend production build (Render)
+        run: npm run build
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 2B & 3B. Frontend Component Tests, Coverage & Production Build
+  # ───────────────────────────────────────────────────────────────────────────
+  frontend-test-and-build:
+    name: Frontend Tests, Coverage & Build
+    needs: quality-client
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend Vitest suite with coverage
+        run: npm run test:coverage
+
+      - name: Upload frontend coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage-report
+          path: client/coverage/
+          retention-days: 14
+
+      - name: Verify frontend production build (Vercel)
+        run: npm run build
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 4. Security, Dependency Audit & Secret Scanning
+  # ───────────────────────────────────────────────────────────────────────────
+  security-and-secrets:
+    name: Security Audit & Secret Scanning
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout full history for secret scanning
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure no .env secret files are committed
+        run: |
+          TRACKED_ENV=$(git ls-files '*.env' 'server/.env' 'client/.env' | grep -v '\.env\.example$' || true)
+          if [ -n "$TRACKED_ENV" ]; then
+            echo "ERROR: Environment secret file(s) committed to repository:"
+            echo "$TRACKED_ENV"
+            exit 1
+          fi
+          echo "No .env secret files tracked in Git."
+
+      - name: Scan repository for leaked secrets (TruffleHog)
+        uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --results=verified --fail
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Audit backend production dependencies (strict critical gate)
+        working-directory: server
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Audit backend dependencies (high/critical advisory report)
+        working-directory: server
+        continue-on-error: true
+        run: npm audit --audit-level=high
+
+      - name: Audit frontend production dependencies (strict critical gate)
+        working-directory: client
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Audit frontend dependencies (high/critical advisory report)
+        working-directory: client
+        continue-on-error: true
+        run: npm audit --audit-level=high
