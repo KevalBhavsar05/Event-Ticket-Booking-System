@@ -267,3 +267,7 @@ Secret scanning: Run Gitleaks / TruffleHog (or enable GitHub Secret Scanning) to
 ## Prompt 52
 
 I am deploying backend server on render
+
+## Prompt 53
+
+And Client(FrontEnd on vercel
