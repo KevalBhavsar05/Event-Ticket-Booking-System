@@ -228,7 +228,7 @@ jobs:
       - name: Scan repository for leaked secrets (TruffleHog)
         uses: trufflesecurity/trufflehog@main
         with:
-          extra_args: --results=verified --fail
+          extra_args: --results=verified
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4

@@ -259,3 +259,7 @@ Backend build check: npm --prefix server run build — guarantees dist/ compiles
 4. Security & Dependency Checks
 Dependency vulnerability scan: npm audit --audit-level=high on both server/ and client/ (or enable GitHub Dependabot).
 Secret scanning: Run Gitleaks / TruffleHog (or enable GitHub Secret Scanning) to ensure .env, JWT_SECRET, DB URLs, or Gmail App Passwords are never accidentally committed.
+
+## Prompt 51
+
+[Uploaded GitHub Actions log screenshot: trufflehog: error: flag 'fail' cannot be repeated, try --help]
